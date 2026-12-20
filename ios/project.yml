@@ -18,6 +18,8 @@ targets:
       path: Ofoq/Info.plist
       properties:
         CFBundleDisplayName: أفق
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [audio]
