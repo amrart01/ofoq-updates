@@ -1,0 +1,39 @@
+{
+ "code": 49,
+ "name": "٥٫٨",
+ "native": 49,
+ "notes": [
+  "زرار «تحديث التطبيق» في آخر الإعدادات."
+ ],
+ "files": [
+  {
+   "p": "index.html",
+   "h": "540241e45b2d698eeeefd6f206ac037795cc1ec7292a9bf370fe3117dfebde6a"
+  },
+  {
+   "p": "snd/a8.mp3",
+   "h": "d0cdfff81909783029b6c3b8613177beca0cda8773369b70f19463987507076e"
+  },
+  {
+   "p": "snd/a9.mp3",
+   "h": "e0ab0a60261b7b7b3f8dee42d09cdb6431c47f1ca87425079e8c9f87c904fc63"
+  },
+  {
+   "p": "snd/r1.mp3",
+   "h": "b753ab271364dbf09c6cd23d95e3b9968c84abf972104ea1963e257856fe1697"
+  },
+  {
+   "p": "snd/s1.mp3",
+   "h": "5627312a3e69169c496ca1a1f4c624d7ef625a1345f9855bc2653452b86fd191"
+  },
+  {
+   "p": "snd/s2.mp3",
+   "h": "a753ac7fa45e0407d76a4cb4c5618cda8d846ea9946d489d3bf6165b798a5ebd"
+  },
+  {
+   "p": "snd/s3.mp3",
+   "h": "a1a886192127d4527b28db5f614986a68df25a59a5c8755eee46163b6b8636c2"
+  }
+ ],
+ "apk": ""
+}
