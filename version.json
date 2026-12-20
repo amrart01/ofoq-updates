@@ -1,15 +1,14 @@
 {
- "code": 57,
- "name": "٥٫١٦",
+ "code": 58,
+ "name": "٥٫١٧",
  "native": 53,
  "notes": [
-  "مربعات الأذكار بزجاج خفيف",
-  "تهدئة الزجاج في السبحة وأثرك"
+  "زجاج هادي على كل المربعات"
  ],
  "files": [
   {
    "p": "index.html",
-   "h": "e4f2b91c6afd486cd89edc34ef93a584db67beddcd8eca3acc6d8be94b0e25ec"
+   "h": "d8eb35ba233f67460409cded9afc777ab167e8e25333a6c434d9c2d4fcd16e49"
   },
   {
    "p": "snd/a8.mp3",
