@@ -1,14 +1,14 @@
 {
- "code": 80,
+ "code": 81,
  "name": "٥٫٣٥",
  "native": 53,
  "notes": [
-  "تظبيط شريط تقدّم الأذكار"
+  "رفع شريط تقدّم الأذكار"
  ],
  "files": [
   {
    "p": "index.html",
-   "h": "f7ffbab5868d348d0cdd996fa107b3543ae97de5d9a3b69e5759271e26ea5f4c"
+   "h": "428e8d1cb05c24d22213f9c4134ce3e40eb57a52db3b6bf0971def83944fc560"
   },
   {
    "p": "snd/a8.mp3",
