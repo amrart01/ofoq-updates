@@ -5,6 +5,11 @@ import WebKit
 final class WebHandler: NSObject, WKURLSchemeHandler {
     let root: URL
     init(root: URL) { self.root = root }
+    private func locate(_ rel: String) -> URL {
+        let u = Updater.dir.appendingPathComponent(rel)
+        if FileManager.default.fileExists(atPath: u.path) { return u }
+        return root.appendingPathComponent(rel)
+    }
 
     private func mime(_ ext: String) -> String {
         switch ext.lowercased() {
@@ -24,7 +29,7 @@ final class WebHandler: NSObject, WKURLSchemeHandler {
         var path = url.path
         if path.isEmpty || path == "/" { path = "/index.html" }
         let rel = String(path.dropFirst()).removingPercentEncoding ?? String(path.dropFirst())
-        let file = root.appendingPathComponent(rel)
+        let file = locate(rel)
         guard !rel.contains(".."), let data = try? Data(contentsOf: file, options: .mappedIfSafe) else {
             let r = HTTPURLResponse(url: url, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: ["Access-Control-Allow-Origin": "*"])!
             urlSchemeTask.didReceive(r)

@@ -21,7 +21,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         setFriday:function(s){}, setDone:function(d,m){}, takeMarks:function(d){return '';},
         share:function(t){P({m:'share',v:String(t)});},
         openUrl:function(u){P({m:'url',v:String(u)});},
-        nativeCode:function(){return 76;}
+        checkUpdate:function(u){P({m:'chk',v:String(u)});},
+        applyUpdate:function(u){P({m:'app',v:String(u)});},
+        nativeCode:function(){return 99;}
       };
       var geo={
         getCurrentPosition:function(ok,err){window.__geo={ok:ok,err:err};P({m:'geo'});},
@@ -36,6 +38,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        Updater.purgeIfStale()
         view.backgroundColor = UIColor(red: 0.06, green: 0.10, blue: 0.16, alpha: 1)
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
@@ -103,6 +106,15 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             present(a, animated: true)
         case "url":
             if let u = URL(string: v) { UIApplication.shared.open(u) }
+        case "chk":
+            Updater.check(base: v) { r in DispatchQueue.main.async { self.web.evaluateJavaScript("ofoqUpd(\(r))") } }
+        case "app":
+            Updater.apply(base: v) { r in
+                DispatchQueue.main.async {
+                    self.web.evaluateJavaScript("ofoqUpd(\(r))")
+                    if r.contains("true") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { self.web.load(URLRequest(url: URL(string: "ofoq://app/index.html")!)) } }
+                }
+            }
         case "geo":
             let st = loc.authorizationStatus
             if st == .denied || st == .restricted { web.evaluateJavaScript("__geoErr()"); return }
