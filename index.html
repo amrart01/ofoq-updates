@@ -2063,7 +2063,7 @@ say: n ? (n === 1 ? 'مدينة واحدة بتأذن دلوقتي' : n === 2 ? 
 return Component; })();
 
 PAGES.Settings = (() => {
-const WEB_CODE = 76, UPDATE_URL = 'https://raw.githubusercontent.com/amrart01/ofoq-updates/main/';
+const WEB_CODE = 77, UPDATE_URL = 'https://raw.githubusercontent.com/amrart01/ofoq-updates/main/';
 const NEWS = [
 { v: '٥٫٣٥', d: '٢٠ ديسمبر', t: 'أفق ٥٫٣٥', items: ['أيقونة جديدة للتطبيق باسم «أُفُق» بخط التطبيق وسماء الليل والكثبان. الأيقونة بتظهر بعد تنزيل نسخة الـAPK الجديدة.'] },
 { v: '٥٫٣٤', d: '٢٠ ديسمبر', t: 'أفق ٥٫٣٥', items: ['شيلت الدواير حوالين أيقونات الصباح والمساء والنوم، وسبت الأيقونة والكلمة بس.'] },
@@ -2265,7 +2265,7 @@ window.ofoqPlace = () => { if (live.Main) { live.Main.app.setState({ place: OFOQ
 window.ofoqSebha = (v) => make('Sebha').app.setState({ sound: v });
 window.ofoqLang = () => { location.hash = ''; location.reload(); };
 // مواعيد الأذان للشهرين الجايين، الموبايل بيشغلها لوحده
-window.ofoqAdhan = () => { const N = window.OfoqNative; if (!N || !N.setAdhan) return; const X = OFOQ_X, A = X.cfg('ad', {}), PRE = X.cfg('pre', 0), L = []; for (let q = 0; q < 60; q++) { const t = X.day(Date.now(), q); for (const k of X.P) if (k !== 'r') { if (PRE && t[k] - PRE * 6e4 > Date.now()) L.push([t[k] - PRE * 6e4, 'p' + k]); if (A.on && (A.p || {})[k] !== false && t[k] > Date.now()) L.push([t[k], k]); } } L.sort((a, b) => a[0] - b[0]); N.setAdhan(JSON.stringify({ on: !!A.on || !!PRE, pre: PRE, v: A.v || 'a1', city: X.place().city, l: L })); };
+window.ofoqAdhan = () => { const N = window.OfoqNative; if (!N || !N.setAdhan) return; const X = OFOQ_X, A = X.cfg('ad', {}), PRE = X.cfg('pre', 0), L = []; for (let q = 0; q < 60; q++) { const t = X.day(Date.now(), q); for (const k of X.P) if (k !== 'r') { if (PRE && t[k] - PRE * 6e4 > Date.now()) L.push([t[k] - PRE * 6e4, 'p' + k]); if (A.on && (A.p || {})[k] !== false && t[k] > Date.now()) L.push([t[k], k]); } } if (N.setTimes) { const LT = []; for (let q = 0; q < 10; q++) { const t = X.day(Date.now(), q); for (const k of X.P) if (k !== 'r') LT.push([t[k], k]); } N.setTimes(JSON.stringify({ city: X.place().city, l: LT.filter((e) => e[0] > Date.now() - 36e5) })); } L.sort((a, b) => a[0] - b[0]); N.setAdhan(JSON.stringify({ on: !!A.on || !!PRE, pre: PRE, v: A.v || 'a1', city: X.place().city, l: L })); };
 if (window.OFOQ_EN) bar.querySelectorAll('span').forEach((e) => { e.textContent = OFOQ_TR(e.textContent); });
 make('Main'); go(view()); if (box.dataset.on === 'Sadaqa') live.Sadaqa.app.enter();
 // ===== نكمّل من آخر مكان كنت واقف فيه =====

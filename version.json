@@ -1,14 +1,14 @@
 {
- "code": 76,
+ "code": 77,
  "name": "٥٫٣٥",
  "native": 53,
  "notes": [
-  "أيقونة جديدة للتطبيق (تحتاج تنزيل الـAPK)"
+  "تحسينات داخلية"
  ],
  "files": [
   {
    "p": "index.html",
-   "h": "4f31bb953a26dd4388970bcef95fb4edd762ca95dc2867f62172201ce346a24b"
+   "h": "295ab8d9e23d17a4d13689a6df8cfbf5d457edf5ea29591849341c1b47223c63"
   },
   {
    "p": "snd/a8.mp3",

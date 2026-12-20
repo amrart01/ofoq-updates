@@ -1,5 +1,6 @@
 import Foundation
 import UserNotifications
+import WidgetKit
 
 /// يجدول إشعارات الأذكار والأذان (iOS يسمح بـ٦٤ إشعار معلّق، فبنجدول الأقرب وبنعيد الجدولة كل ما التطبيق يفتح)
 final class Notifier {
@@ -137,6 +138,11 @@ final class Notifier {
         c.sound = adhan ? sound(v == "a9" ? "a9.caf" : "a8.caf") : sound(toneFile())
         let t = UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false)
         center.add(UNNotificationRequest(identifier: "ofoq-test", content: c, trigger: t), withCompletionHandler: nil)
+    }
+
+    func saveTimes(_ json: String) {
+        UserDefaults(suiteName: "group.app.ofoq.adhkar")?.set(json, forKey: "times")
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     func setTone(_ t: String) { ud.set(t, forKey: "tone"); reschedule() }

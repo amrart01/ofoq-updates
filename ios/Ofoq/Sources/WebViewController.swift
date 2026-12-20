@@ -21,6 +21,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         setFriday:function(s){}, setDone:function(d,m){}, takeMarks:function(d){return '';},
         share:function(t){P({m:'share',v:String(t)});},
         openUrl:function(u){P({m:'url',v:String(u)});},
+        setTimes:function(j){P({m:'times',v:String(j)});},
         checkUpdate:function(u){P({m:'chk',v:String(u)});},
         applyUpdate:function(u){P({m:'app',v:String(u)});},
         nativeCode:function(){return 99;}
@@ -106,6 +107,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             present(a, animated: true)
         case "url":
             if let u = URL(string: v) { UIApplication.shared.open(u) }
+        case "times":
+            Notifier.shared.saveTimes(v)
         case "chk":
             Updater.check(base: v) { r in DispatchQueue.main.async { self.web.evaluateJavaScript("ofoqUpd(\(r))") } }
         case "app":

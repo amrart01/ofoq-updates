@@ -29,6 +29,11 @@ jobs:
           cd ios
           CODE=$(python3 -c "import json;print(json.load(open('../version.json'))['code'])")
           xcodebuild CURRENT_PROJECT_VERSION=$CODE -project Ofoq.xcodeproj -scheme Ofoq -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -60
+      - name: Embed entitlements (ad-hoc)
+        run: |
+          cd ios/build/Build/Products/Release-iphoneos
+          codesign -f -s - --entitlements "$GITHUB_WORKSPACE/ios/Widget/OfoqWidget.entitlements" Ofoq.app/PlugIns/OfoqWidget.appex
+          codesign -f -s - --entitlements "$GITHUB_WORKSPACE/ios/Ofoq/Ofoq.entitlements" Ofoq.app
       - name: Package IPA
         run: |
           cd ios/build/Build/Products/Release-iphoneos
