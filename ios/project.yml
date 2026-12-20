@@ -1,0 +1,33 @@
+name: Ofoq
+options:
+  bundleIdPrefix: app.ofoq
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  Ofoq:
+    type: application
+    platform: iOS
+    sources:
+      - path: Ofoq/Sources
+      - path: Ofoq/Assets.xcassets
+      - path: Ofoq/Sounds
+        optional: true
+      - path: Web
+        type: folder
+    info:
+      path: Ofoq/Info.plist
+      properties:
+        CFBundleDisplayName: أفق
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIBackgroundModes: [audio]
+        NSLocationWhenInUseUsageDescription: لحساب مواقيت الصلاة حسب مكانك
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.ofoq.adhkar
+        MARKETING_VERSION: "5.35"
+        CURRENT_PROJECT_VERSION: "76"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"

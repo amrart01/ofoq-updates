@@ -1,0 +1,135 @@
+import UIKit
+import WebKit
+import AVFoundation
+import CoreLocation
+
+final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate, CLLocationManagerDelegate {
+    private var web: WKWebView!
+    private let loc = CLLocationManager()
+
+    private let shim = """
+    (function(){
+      var P=function(o){try{window.webkit.messageHandlers.ofoq.postMessage(o);}catch(e){}};
+      window.OfoqNative={
+        ask:function(){P({m:'ask'});}, askExact:function(){},
+        allowed:function(){return window.__ofoqAllowed===true;},
+        setTone:function(t){P({m:'tone',v:String(t)});},
+        setReminders:function(j){P({m:'rem',v:String(j)});},
+        setAdhan:function(j){P({m:'adhan',v:String(j)});},
+        setAdhanFile:function(){}, setVoice:function(){},
+        testAdhan:function(){P({m:'test',a:1});}, test:function(k){P({m:'test',a:0});},
+        setFriday:function(s){}, setDone:function(d,m){}, takeMarks:function(d){return '';},
+        share:function(t){P({m:'share',v:String(t)});},
+        openUrl:function(u){P({m:'url',v:String(u)});},
+        nativeCode:function(){return 76;}
+      };
+      var geo={
+        getCurrentPosition:function(ok,err){window.__geo={ok:ok,err:err};P({m:'geo'});},
+        watchPosition:function(ok,err){window.__geo={ok:ok,err:err};P({m:'geo'});return 1;},
+        clearWatch:function(){}
+      };
+      try{Object.defineProperty(navigator,'geolocation',{value:geo,configurable:true});}catch(e){}
+      window.__geoRes=function(a,o,c){var g=window.__geo;if(g&&g.ok)g.ok({coords:{latitude:a,longitude:o,accuracy:c},timestamp:Date.now()});};
+      window.__geoErr=function(){var g=window.__geo;if(g&&g.err)g.err({code:1,message:'denied'});};
+    })();
+    """
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor(red: 0.06, green: 0.10, blue: 0.16, alpha: 1)
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        try? AVAudioSession.sharedInstance().setActive(true)
+
+        let cfg = WKWebViewConfiguration()
+        cfg.allowsInlineMediaPlayback = true
+        cfg.mediaTypesRequiringUserActionForPlayback = []
+        let webRoot = Bundle.main.bundleURL.appendingPathComponent("Web")
+        cfg.setURLSchemeHandler(WebHandler(root: webRoot), forURLScheme: "ofoq")
+        let uc = WKUserContentController()
+        uc.addUserScript(WKUserScript(source: shim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        uc.add(self, name: "ofoq")
+        cfg.userContentController = uc
+
+        web = WKWebView(frame: .zero, configuration: cfg)
+        web.translatesAutoresizingMaskIntoConstraints = false
+        web.isOpaque = false
+        web.backgroundColor = view.backgroundColor
+        web.scrollView.backgroundColor = view.backgroundColor
+        web.scrollView.contentInsetAdjustmentBehavior = .never
+        web.scrollView.bounces = false
+        web.navigationDelegate = self
+        web.uiDelegate = self
+        view.addSubview(web)
+        NSLayoutConstraint.activate([
+            web.topAnchor.constraint(equalTo: view.topAnchor),
+            web.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            web.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            web.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        ])
+        loc.delegate = self
+
+        NotificationCenter.default.addObserver(self, selector: #selector(foreground), name: UIApplication.willEnterForegroundNotification, object: nil)
+        Notifier.shared.refreshStatus {
+            self.web.load(URLRequest(url: URL(string: "ofoq://app/index.html")!))
+        }
+    }
+
+    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+
+    @objc private func foreground() {
+        Notifier.shared.refreshStatus {
+            self.web.evaluateJavaScript("window.__ofoqAllowed=\(Notifier.shared.allowed);if(window.ofoqAdhan)ofoqAdhan();")
+            Notifier.shared.reschedule()
+        }
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        webView.evaluateJavaScript("window.__ofoqAllowed=\(Notifier.shared.allowed);")
+    }
+
+    func userContentController(_ uc: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let b = message.body as? [String: Any], let m = b["m"] as? String else { return }
+        let v = b["v"] as? String ?? ""
+        switch m {
+        case "ask":
+            Notifier.shared.ask { self.web.evaluateJavaScript("window.__ofoqAllowed=\(Notifier.shared.allowed);") }
+        case "tone": Notifier.shared.setTone(v)
+        case "rem": Notifier.shared.save(key: "rem", json: v)
+        case "adhan": Notifier.shared.save(key: "adhan", json: v)
+        case "test": Notifier.shared.test(adhan: (b["a"] as? Int ?? 0) == 1)
+        case "share":
+            let a = UIActivityViewController(activityItems: [v], applicationActivities: nil)
+            a.popoverPresentationController?.sourceView = view
+            present(a, animated: true)
+        case "url":
+            if let u = URL(string: v) { UIApplication.shared.open(u) }
+        case "geo":
+            let st = loc.authorizationStatus
+            if st == .denied || st == .restricted { web.evaluateJavaScript("__geoErr()"); return }
+            if st == .notDetermined { loc.requestWhenInUseAuthorization() } else { loc.requestLocation() }
+        default: break
+        }
+    }
+
+    // الموقع
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        let st = manager.authorizationStatus
+        if st == .authorizedWhenInUse || st == .authorizedAlways { manager.requestLocation() }
+        else if st == .denied || st == .restricted { web?.evaluateJavaScript("__geoErr()") }
+    }
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let l = locations.last else { return }
+        web.evaluateJavaScript("__geoRes(\(l.coordinate.latitude),\(l.coordinate.longitude),\(l.horizontalAccuracy))")
+    }
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        web.evaluateJavaScript("__geoErr()")
+    }
+
+    // الروابط الخارجية تتفتح في المتصفح
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if let u = navigationAction.request.url, let s = u.scheme, s == "http" || s == "https" || s == "tel" || s == "mailto" || s == "whatsapp" {
+            if navigationAction.navigationType == .linkActivated { UIApplication.shared.open(u); decisionHandler(.cancel); return }
+        }
+        decisionHandler(.allow)
+    }
+}
