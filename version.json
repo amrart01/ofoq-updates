@@ -1,14 +1,14 @@
 {
- "code": 64,
- "name": "٥٫٢٣",
+ "code": 65,
+ "name": "٥٫٢٤",
  "native": 53,
  "notes": [
-  "خطة الختمة في رمضان أبسط وأوضح"
+  "التطبيق يفتح على آخر صفحة كنت فيها"
  ],
  "files": [
   {
    "p": "index.html",
-   "h": "782b6fe4516b30b2e67768a33f045fa27eb290b7cee0c45a10e7fefcff5c4cbb"
+   "h": "be11a4ce634d435dd8f980fb1a3c38492d06d5198dff941ca755eeed3fc9502b"
   },
   {
    "p": "snd/a8.mp3",
