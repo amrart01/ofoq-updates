@@ -15,6 +15,7 @@ jobs:
           cp index.html ios/Web/index.html
           mkdir -p ios/Web/snd ios/Ofoq/Sounds
           cp snd/*.mp3 ios/Web/snd/
+          cp ios/extra-snd/*.mp3 ios/Web/snd/
           for f in snd/n*.mp3 snd/a8.mp3 snd/a9.mp3; do
             b=$(basename "$f" .mp3)
             afconvert -f caff -d ima4 "$f" "ios/Ofoq/Sounds/$b.caf" || echo "skip $b"
