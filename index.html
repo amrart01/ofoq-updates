@@ -1665,6 +1665,7 @@ go(p) { clearTimeout(this.hop); this.hop = 0; this.setState({ p }); this.small()
 left() { const s = this.state; for (let d = 1; d < 5; d++) { const q = (s.p + d) % 5; if (s.ns[q] < s.goal) return q; } return -1; }
 renderVals() {
 const s = this.state, dk = s.draft === undefined || s.draft === null ? this.kind() : s.draft, da = s.draftAll === undefined ? s.all : s.draftAll, SK = this.skins(), ar = (n) => n.toLocaleString('ar-EG'), P = this.phrases(), K = this.kinds(), k = this.kind(), n = s.ns[s.p], full = !!s.goal && n >= s.goal, nxt = s.goal ? this.left() : -1, ends = full && nxt < 0;
+window.__sbI = this; if (!window.__sbSw) { window.__sbSw = 1; let x0 = 0, y0 = 0, on = 0; document.addEventListener('touchstart', (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; on = e.touches.length === 1; }, { passive: true }); document.addEventListener('touchend', (e) => { const I = window.__sbI, app = document.getElementById('app'); if (!on || !I || !app || app.dataset.on !== 'Sebha' || I.state.sheet) return; on = 0; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.6) return; I.swT = Date.now(); I.go(dx < 0 ? (I.state.p + 1) % 5 : (I.state.p + 4) % 5); if (navigator.vibrate) navigator.vibrate(8); }, { passive: true }); }
 if (window.OFOQ) { window.OFOQ.setSebha(s); document.documentElement.classList.toggle('pick', !!s.sheet); }
 const bare = (t) => t.replace(/[\u064B-\u0652]/g, ''), put = (v, add) => this.setState((q) => ({ ns: q.ns.map((x, i) => i === q.p ? v : x), total: Math.max(0, q.total + add) }));
 const seg = (on) => ({ on, bg: on ? '#f4cfa0' : 'transparent', ink: on ? '#0c1625' : '#dbe4ea' });
@@ -1674,7 +1675,7 @@ ring: this.r1 || (this.r1 = (el) => this.draw(el)), chip: this.r2 || (this.r2 = 
 dots: P.map((_, i) => { const ok = s.goal && s.ns[i] >= s.goal; return { w: i === s.p ? '22px' : '6px', c: ok ? K[s.picks[i]].c : i === s.p ? '#fbf1e1' : 'rgba(255,255,255,.30)' }; }),
 prev: () => this.go((s.p + 4) % 5), next: () => this.go((s.p + 1) % 5),
 tap: () => {
-if (this.hop) return;
+if (this.hop || Date.now() - (this.swT || 0) < 450) return;
 if (ends) { this.setState({ ns: [0, 0, 0, 0, 0], p: 0 }); this.small(); return; }
 const c = full ? 1 : n + 1, fin = s.goal && c === s.goal;
 if (navigator.vibrate) navigator.vibrate(fin ? [20, 60, 20] : 8);
@@ -1837,7 +1838,7 @@ restart() { const X = this.X(); X.set('mq', null); X.set('qbm', null); this.jump
 jump(s, a, g) { if (this.Q()) { this.open(s, a); const fix = () => { if (this.state.s !== s) this.open(s, a); }; setTimeout(fix, 350); setTimeout(fix, 900); if (typeof g === 'string') setTimeout(() => this.say(g), 700); else if (g) this.setState({ guide: g }); } else { this.pend = [s, a, g]; this.need(); } }
 // ---------- القراءة ----------
 open(s, a) { if (!this.Q()) return; if (!this.state.s) this.cNeed = 1; this.at = a || 1; this.setState({ s }); const b = document.getElementById('app'); if (b) b.classList.add('qr'); requestAnimationFrame(() => this.draw()); }
-close() { const b = document.getElementById('app'); if (b) b.classList.remove('qr'); this.setState({ s: 0 }); }
+close() { const b = document.getElementById('app'); if (b) b.classList.remove('qr'); this.tfStop(); this.setState({ s: 0, tf: 0, tm: 0 }); }
 // تكبير وتصغير خطوة خطوة، والقراءة تفضل عند نفس الآية
 fs(d) { const v = d === 0 ? 0 : Math.min(14, Math.max(-6, this.size() + d)); if (v === this.size()) return; const a = this.at; this.X().set('qd', v); this.at = a; this.draw(); this.setState({}); }
 khVals(S, X) {
@@ -1849,6 +1850,7 @@ const lab = (n) => ar(n) + (n <= 10 ? ' أيام' : ' يوم');
 const dt = (n) => new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(Date.now() + (n - 1) * 864e5));
 const TF = S.tf, TD = window.OFOQ_TAF, TQ = this.Q(); let tfT = '', tfI = '', tfTitle = '', tfAy = '';
 if (TF && TQ) { tfTitle = 'سورة ' + TQ.s[TF.s - 1][0] + ' · آية ' + this.ar(TF.a); tfAy = TQ.t[TF.s - 1][TF.a - 1]; const e = TD && TD[TF.s]; tfT = e ? (e.t[TF.a - 1] || '') : (S.tfFail ? 'تعذّر تحميل التفسير. اتأكد من الاتصال بالإنترنت وجرب تاني.' : 'جاري التحميل…'); tfI = e && TF.a === 1 ? e.i : ''; }
+window.__mfI = this; if (!window.__mfSw) { window.__mfSw = 1; let y0 = 0, d = null, dy = 0; const sel = '[role=dialog][aria-label="معنى الآية"],[role=dialog][aria-label="الآية"]'; document.addEventListener('touchstart', (e) => { const el = e.target.closest && e.target.closest(sel); d = null; if (!el || e.touches.length !== 1) return; if (e.target.closest('[style*="overflow-x:auto"]')) return; y0 = e.touches[0].clientY; dy = 0; d = el; el.style.transition = 'none'; }, { passive: true }); document.addEventListener('touchmove', (e) => { if (!d) return; const v = e.touches[0].clientY - y0; if (v <= 0 || d.scrollTop > 0) { dy = 0; d.style.transform = ''; return; } dy = v; d.style.transform = 'translateY(' + v + 'px)'; }, { passive: true }); document.addEventListener('touchend', () => { if (!d) return; const el = d, I = window.__mfI; d = null; el.style.transition = 'transform .25s ease'; if (dy > 90 && I) { el.style.transform = 'translateY(100%)'; setTimeout(() => { if (el.getAttribute('aria-label') === 'الآية') I.tmClose(); else I.tfClose(); el.style.transform = ''; el.style.transition = ''; }, 200); } else el.style.transform = ''; dy = 0; }, { passive: true }); }
 const TP = S.tfP || 0, TR = this.tfRec(); const RECS = [['mn', 'المنشاوي'], ['ab', 'عبد الباسط'], ['bn', 'محمود علي البنا'], ['tb', 'الطبلاوي'], ['hs', 'الحصري']];
 const TM = S.tm, TB = this.bm(); const O = { tfPlay: () => this.tfPlay(), tfPlayAria: TP === 2 || TP === 1 ? 'وقّف التلاوة' : 'شغّل التلاوة', tfPlayD: TP === 2 || TP === 1 ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M8 5v14l11-7z', tfPlayMsg: TP === 1 ? 'جاري التحميل…' : TP === 2 ? 'بيتلى دلوقتي' : TP === 3 ? 'تعذّر تشغيل الصوت، اتأكد من النت' : 'اسمع الآية بصوت الشيخ', tfRecs: RECS.map(([k, l]) => ({ label: l, on: TR === k, bg: TR === k ? '#f4cfa0' : 'transparent', ink: TR === k ? '#0c1625' : 'var(--ink)', line: TR === k ? '#f4cfa0' : 'var(--line2)', pick: () => { this.X().set('rec', k); this.tfStop(); this.setState({ tfP: 0 }); } })), isTm: !!TM, tmTitle: TM && TQ ? 'سورة ' + TQ.s[TM.s - 1][0] + ' · آية ' + this.ar(TM.a) : '', tmMarkL: TM && TB && TB.s === TM.s && TB.a === TM.a ? 'شيل العلامة' : 'علّم عند الآية', tmClose: () => this.tmClose(), tmTaf: () => TM && this.tfOpen(TM.s, TM.a), tmMark: () => { if (TM) { this.tapMark(TM.s, TM.a); this.tmClose(); } }, isTf: !!TF, tfTitle, tfAyah: tfAy, tfText: tfT, tfIntro: tfI, tfIntroOn: !!tfI, tfNext: () => this.tfStep(1), tfPrev: () => this.tfStep(-1), tfClose: () => this.tfClose(), tfMark: () => { if (TF) this.tapMark(TF.s, TF.a); }, isKh: !!S.kh, khOpen: () => this.setState({ kh: 1, khE: 0, khC: 0 }), khClose: () => this.setState({ kh: 0 }), khSetup: setup, khDash: !setup,
 khDays: lab(dN), khUp: () => this.setState({ dN: Math.min(365, dN + 1) }), khDn: () => this.setState({ dN: Math.max(3, dN - 1) }),
@@ -2092,7 +2094,7 @@ say: n ? (n === 1 ? 'مدينة واحدة بتأذن دلوقتي' : n === 2 ? 
 return Component; })();
 
 PAGES.Settings = (() => {
-const WEB_CODE = 95, UPDATE_URL = 'https://raw.githubusercontent.com/amrart01/ofoq-updates/main/';
+const WEB_CODE = 97, UPDATE_URL = 'https://raw.githubusercontent.com/amrart01/ofoq-updates/main/';
 const NEWS = [
 { v: '٥٫٣٥', d: '٢٠ ديسمبر', t: 'أفق ٥٫٣٥', items: ['أيقونة جديدة للتطبيق باسم «أُفُق» بخط التطبيق وسماء الليل والكثبان. الأيقونة بتظهر بعد تنزيل نسخة الـAPK الجديدة.'] },
 { v: '٥٫٣٤', d: '٢٠ ديسمبر', t: 'أفق ٥٫٣٥', items: ['شيلت الدواير حوالين أيقونات الصباح والمساء والنوم، وسبت الأيقونة والكلمة بس.'] },
