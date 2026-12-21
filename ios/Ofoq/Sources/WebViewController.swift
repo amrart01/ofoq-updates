@@ -5,6 +5,7 @@ import CoreLocation
 
 final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate, CLLocationManagerDelegate {
     private var web: WKWebView!
+    private let impact = UIImpactFeedbackGenerator(style: .light)
     private let loc = CLLocationManager()
 
     private let shim = """
@@ -28,6 +29,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         applyUpdate:function(u){P({m:'app',v:String(u)});},
         nativeCode:function(){return 99;}
       };
+      navigator.vibrate=function(p){P({m:'haptic',v:(Array.isArray(p)&&p.length>1)?'p':'l'});return true;};
       var geo={
         getCurrentPosition:function(ok,err){window.__geo={ok:ok,err:err};P({m:'geo'});},
         watchPosition:function(ok,err){window.__geo={ok:ok,err:err};P({m:'geo'});return 1;},
@@ -120,6 +122,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             web.backgroundColor = view.backgroundColor
             web.scrollView.backgroundColor = view.backgroundColor
             setNeedsStatusBarAppearanceUpdate()
+        case "haptic":
+            if v == "p" { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+            else { impact.impactOccurred() }
         case "times":
             Notifier.shared.saveTimes(v)
         case "chk":
