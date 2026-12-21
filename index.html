@@ -2104,7 +2104,7 @@ say: n ? (n === 1 ? 'مدينة واحدة بتأذن دلوقتي' : n === 2 ? 
 return Component; })();
 
 PAGES.Settings = (() => {
-const WEB_CODE = 102, UPDATE_URL = 'https://raw.githubusercontent.com/amrart01/ofoq-updates/main/';
+const WEB_CODE = 103, UPDATE_URL = 'https://raw.githubusercontent.com/amrart01/ofoq-updates/main/';
 const NEWS = [
 { v: '٥٫٣٥', d: '٢٠ ديسمبر', t: 'أفق ٥٫٣٥', items: ['أيقونة جديدة للتطبيق باسم «أُفُق» بخط التطبيق وسماء الليل والكثبان. الأيقونة بتظهر بعد تنزيل نسخة الـAPK الجديدة.'] },
 { v: '٥٫٣٤', d: '٢٠ ديسمبر', t: 'أفق ٥٫٣٥', items: ['شيلت الدواير حوالين أيقونات الصباح والمساء والنوم، وسبت الأيقونة والكلمة بس.'] },
@@ -2272,8 +2272,12 @@ function make(name) {
   app.paint(); el.append(frag); box.insertBefore(el, bar); live[name] = { app, el }; later.forEach((f) => f()); app.componentDidMount && app.componentDidMount();
   return live[name];
 }
+const RM = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+function fadeIn(el, from, rise, ms) { if (!el || !el.animate || RM()) return; try { el.getAnimations().forEach((a) => a.cancel()); el.animate(rise ? [{ opacity: from, transform: 'translateY(' + rise + 'px)' }, { opacity: 1, transform: 'none' }] : [{ opacity: from }, { opacity: 1 }], { duration: ms, easing: 'cubic-bezier(.22,.7,.2,1)' }); } catch (e) { } }
+window.ofoqFade = () => { const c = live[box.dataset.on]; if (c) fadeIn(c.el, 0.78, 0, 380); };
 function go(name) {
-  const to = make(name); for (const k in live) live[k].el.hidden = k !== name;
+  const prevOn = box.dataset.on, to = make(name); for (const k in live) live[k].el.hidden = k !== name;
+  if (prevOn && prevOn !== name) fadeIn(to.el, 0, 8, 460);
   box.dataset.on = name; if (name !== 'Mushaf') box.classList.remove('qr'); else if (to.app.state.s) box.classList.add('qr'); bar.querySelectorAll('a').forEach((a) => a.dataset.p === name ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (name === 'Month') to.app.hold = 0.45;
   to.app.paint(); return to.app;
@@ -2353,7 +2357,7 @@ make('Main'); go(view()); if (box.dataset.on === 'Sadaqa') live.Sadaqa.app.enter
   } catch (e) {} setTimeout(() => { const n = cur(); last = n ? JSON.stringify(n) : last; busy = 0; }, 350); };
   setInterval(() => { if (busy) return; const c = cur(); if (!c) return; const j = JSON.stringify(c); if (j === last) return; const first = last === ''; last = j; const h = '#' + (HASH[c.p] || 'today');
     try { if (first) history.replaceState({ i: 0, c }, '', h); else history.pushState({ i: ++idx, c }, '', h); } catch (e) {} }, 250);
-  addEventListener('popstate', (e) => { const st = e.state; if (!st || !st.c) return; idx = st.i; restore(st.c); });
+  addEventListener('popstate', (e) => { const st = e.state; if (!st || !st.c) return; idx = st.i; restore(st.c); if (window.ofoqFade) window.ofoqFade(); });
   window.ofoqHist = () => idx;
 })();
 
