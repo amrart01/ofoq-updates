@@ -1665,7 +1665,7 @@ go(p) { clearTimeout(this.hop); this.hop = 0; this.setState({ p }); this.small()
 left() { const s = this.state; for (let d = 1; d < 5; d++) { const q = (s.p + d) % 5; if (s.ns[q] < s.goal) return q; } return -1; }
 renderVals() {
 const s = this.state, dk = s.draft === undefined || s.draft === null ? this.kind() : s.draft, da = s.draftAll === undefined ? s.all : s.draftAll, SK = this.skins(), ar = (n) => n.toLocaleString('ar-EG'), P = this.phrases(), K = this.kinds(), k = this.kind(), n = s.ns[s.p], full = !!s.goal && n >= s.goal, nxt = s.goal ? this.left() : -1, ends = full && nxt < 0;
-window.__sbI = this; if (!window.__sbSw) { window.__sbSw = 1; let x0 = 0, y0 = 0, on = 0; document.addEventListener('touchstart', (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; on = e.touches.length === 1; }, { passive: true }); document.addEventListener('touchend', (e) => { const I = window.__sbI, app = document.getElementById('app'); if (!on || !I || !app || app.dataset.on !== 'Sebha' || I.state.sheet) return; on = 0; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.6) return; I.swT = Date.now(); I.go(dx < 0 ? (I.state.p + 1) % 5 : (I.state.p + 4) % 5); if (navigator.vibrate) navigator.vibrate(8); }, { passive: true }); }
+window.__sbI = this; if (!window.__sbSw) { window.__sbSw = 1; let x0 = 0, y0 = 0, on = 0; document.addEventListener('touchstart', (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; on = e.touches.length === 1; }, { passive: true }); document.addEventListener('touchend', (e) => { const I = window.__sbI, app = document.getElementById('app'); if (!on || !I || !app || app.dataset.on !== 'Sebha' || I.state.sheet) return; on = 0; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.6) return; I.swT = Date.now(); I.go(dx < 0 ? (I.state.p + 4) % 5 : (I.state.p + 1) % 5); if (navigator.vibrate) navigator.vibrate(8); }, { passive: true }); }
 if (window.OFOQ) { window.OFOQ.setSebha(s); document.documentElement.classList.toggle('pick', !!s.sheet); }
 const bare = (t) => t.replace(/[\u064B-\u0652]/g, ''), put = (v, add) => this.setState((q) => ({ ns: q.ns.map((x, i) => i === q.p ? v : x), total: Math.max(0, q.total + add) }));
 const seg = (on) => ({ on, bg: on ? '#f4cfa0' : 'transparent', ink: on ? '#0c1625' : '#dbe4ea' });
@@ -2094,7 +2094,7 @@ say: n ? (n === 1 ? 'مدينة واحدة بتأذن دلوقتي' : n === 2 ? 
 return Component; })();
 
 PAGES.Settings = (() => {
-const WEB_CODE = 97, UPDATE_URL = 'https://raw.githubusercontent.com/amrart01/ofoq-updates/main/';
+const WEB_CODE = 98, UPDATE_URL = 'https://raw.githubusercontent.com/amrart01/ofoq-updates/main/';
 const NEWS = [
 { v: '٥٫٣٥', d: '٢٠ ديسمبر', t: 'أفق ٥٫٣٥', items: ['أيقونة جديدة للتطبيق باسم «أُفُق» بخط التطبيق وسماء الليل والكثبان. الأيقونة بتظهر بعد تنزيل نسخة الـAPK الجديدة.'] },
 { v: '٥٫٣٤', d: '٢٠ ديسمبر', t: 'أفق ٥٫٣٥', items: ['شيلت الدواير حوالين أيقونات الصباح والمساء والنوم، وسبت الأيقونة والكلمة بس.'] },
