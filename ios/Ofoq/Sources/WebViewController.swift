@@ -9,6 +9,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
     private let shim = """
     (function(){
+      document.documentElement.classList.add('ios-native');
       var P=function(o){try{window.webkit.messageHandlers.ofoq.postMessage(o);}catch(e){}};
       window.OfoqNative={
         ask:function(){P({m:'ask'});}, askExact:function(){},
