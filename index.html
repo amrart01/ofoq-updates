@@ -163,6 +163,7 @@ document.addEventListener('touchstart', function (e) { d = null; if (e.touches.l
 document.addEventListener('touchmove', function (e) { if (!d) return; var v = e.touches[0].clientY - y0; if (!on) { if (v < 8 || (sc && sc.scrollTop > 0)) return; on = 1; d.style.transition = 'none'; } if (v < 0) v = 0; dy = v; d.style.transform = 'translateY(' + v + 'px)'; if (e.cancelable) e.preventDefault(); }, { passive: false });
 function fin() { if (!d || !on) { d = null; return; } var el = d, lab = el.getAttribute('aria-label'), go = dy > 100; d = null; on = 0; el.style.transition = 'transform .25s ease'; if (go) { el.style.transform = 'translateY(100%)'; setTimeout(function () { var b = el.previousElementSibling, I = window.__mfI; if (lab === 'الآية' && I) I.tmClose(); else if (lab === 'معنى الآية' && I) I.tfClose(); else if (b && b.tagName === 'BUTTON') b.click(); setTimeout(function () { el.style.transition = tt0; if (!tr0) el.style.transform = ''; }, 60); }, 200); } else { el.style.transform = tr0; setTimeout(function () { el.style.transition = tt0; }, 260); } dy = 0; }
 document.addEventListener('touchend', fin, { passive: true }); document.addEventListener('touchcancel', fin, { passive: true }); })();</script>
+<script>try { if (window.OfoqNative && window.OfoqNative.statusTop) document.documentElement.classList.add('and-native'); } catch (e) { }</script>
 <script>(function () { var ua = navigator.userAgent || '', saf = /iPhone|iPad/.test(ua) && !window.webkit_ofoq && !(window.OfoqNative && window.OfoqNative.nativeCode); var x0 = -1, y0 = 0, t0 = 0;
 document.addEventListener('touchstart', function (e) { x0 = -1; if (e.touches.length !== 1) return; var t = e.touches[0]; if (t.clientX <= 26) { x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); } }, { passive: true });
 document.addEventListener('touchend', function (e) { if (x0 < 0) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = -1; if (dx < 70 || Math.abs(dy) > dx * 0.7 || Date.now() - t0 > 900) return; if (document.documentElement.classList.contains('pick')) return; if (window.ofoqBack) { try { window.ofoqBack(); } catch (er) { } } }, { passive: true });
@@ -254,7 +255,7 @@ background-image:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,
 border-color:rgba(255,255,255,.14)!important;
 box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 20px rgba(0,0,0,.14)!important}
 html body button.bk2[style][type],html.day body button.bk2[style][type]{background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 58%),rgba(10,20,34,.94)!important;border:1px solid rgba(244,207,160,.5)!important;color:#fbf1e1!important;box-shadow:0 8px 20px rgba(2,6,14,.45),inset 0 1px 0 rgba(255,255,255,.25)!important}
-html.ios-native header[style*="padding:52px 24px 0"]{padding-top:14px!important}
+html.ios-native header[style*="padding:52px 24px 0"],html.and-native header[style*="padding:52px 24px 0"]{padding-top:14px!important}html.and-native #bar,html.and-native #bar a[aria-current]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.and-native #bar{background:rgba(24,34,52,.93)!important}html.and-native.day #app:not([data-on=Sebha]) #bar{background:rgba(255,250,242,.95)!important}
 #app[data-on=Sebha] #bar{background:linear-gradient(180deg,rgba(40,22,10,.52),rgba(22,11,5,.36))!important;border:1px solid rgba(255,225,185,.36)!important;color:#ead9c2!important;box-shadow:0 16px 36px rgba(0,0,0,.45),inset 0 1.5px 0 rgba(255,235,205,.38),inset 0 -1px 0 rgba(255,235,205,.08)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5)!important;backdrop-filter:blur(18px) saturate(1.5)!important}
 #app[data-on=Sebha] #bar a{color:#ead9c2!important}
 #app[data-on=Sebha] #bar a[aria-current]{background:linear-gradient(180deg,rgba(255,240,215,.26),rgba(255,236,208,.12))!important;color:#fff4e0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 6px 14px rgba(0,0,0,.28)}
@@ -2104,7 +2105,7 @@ say: n ? (n === 1 ? 'مدينة واحدة بتأذن دلوقتي' : n === 2 ? 
 return Component; })();
 
 PAGES.Settings = (() => {
-const WEB_CODE = 106, UPDATE_URL = 'https://raw.githubusercontent.com/amrart01/ofoq-updates/main/';
+const WEB_CODE = 107, UPDATE_URL = 'https://raw.githubusercontent.com/amrart01/ofoq-updates/main/';
 const NEWS = [
 { v: '٥٫٣٥', d: '٢٠ ديسمبر', t: 'أفق ٥٫٣٥', items: ['أيقونة جديدة للتطبيق باسم «أُفُق» بخط التطبيق وسماء الليل والكثبان. الأيقونة بتظهر بعد تنزيل نسخة الـAPK الجديدة.'] },
 { v: '٥٫٣٤', d: '٢٠ ديسمبر', t: 'أفق ٥٫٣٥', items: ['شيلت الدواير حوالين أيقونات الصباح والمساء والنوم، وسبت الأيقونة والكلمة بس.'] },
