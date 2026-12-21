@@ -1727,7 +1727,7 @@ if (n % 3 === 1) { g.fillStyle = 'rgba(255,255,255,.07)'; g.fill(); } if (n % 3 
 g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 4.2; path(); g.stroke(); g.restore();
 g.strokeStyle = '#0e1c2c'; g.lineWidth = 2.6; path(); g.stroke();
 }
-blank(g, s, on) { g.beginPath(); s.p.forEach((q) => g.lineTo(...q)); g.closePath(); g.fillStyle = on ? 'rgba(244,207,160,.1)' : 'rgba(150,185,210,.045)'; g.fill(); g.strokeStyle = 'rgba(160,188,208,.34)'; g.lineWidth = 1; g.stroke(); }
+blank(g, s, on) { const dy = !!(window.OFOQ_X && window.OFOQ_X.isDay && window.OFOQ_X.isDay()); g.beginPath(); s.p.forEach((q) => g.lineTo(...q)); g.closePath(); g.fillStyle = dy ? (on ? 'rgba(214,150,86,.2)' : 'rgba(60,92,134,.075)') : (on ? 'rgba(244,207,160,.1)' : 'rgba(150,185,210,.045)'); g.fill(); g.strokeStyle = dy ? (on ? 'rgba(168,106,48,.85)' : 'rgba(46,70,104,.66)') : 'rgba(160,188,208,.34)'; g.lineWidth = dy ? 1.7 : 1; g.lineJoin = 'round'; g.stroke(); }
 draw(el) {
 cancelAnimationFrame(this.raf);
 if (!el) return;
@@ -2069,7 +2069,7 @@ say: n ? (n === 1 ? 'مدينة واحدة بتأذن دلوقتي' : n === 2 ? 
 return Component; })();
 
 PAGES.Settings = (() => {
-const WEB_CODE = 85, UPDATE_URL = 'https://raw.githubusercontent.com/amrart01/ofoq-updates/main/';
+const WEB_CODE = 86, UPDATE_URL = 'https://raw.githubusercontent.com/amrart01/ofoq-updates/main/';
 const NEWS = [
 { v: '٥٫٣٥', d: '٢٠ ديسمبر', t: 'أفق ٥٫٣٥', items: ['أيقونة جديدة للتطبيق باسم «أُفُق» بخط التطبيق وسماء الليل والكثبان. الأيقونة بتظهر بعد تنزيل نسخة الـAPK الجديدة.'] },
 { v: '٥٫٣٤', d: '٢٠ ديسمبر', t: 'أفق ٥٫٣٥', items: ['شيلت الدواير حوالين أيقونات الصباح والمساء والنوم، وسبت الأيقونة والكلمة بس.'] },
