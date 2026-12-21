@@ -21,6 +21,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         setFriday:function(s){}, setDone:function(d,m){}, takeMarks:function(d){return '';},
         share:function(t){P({m:'share',v:String(t)});},
         openUrl:function(u){P({m:'url',v:String(u)});},
+        setTheme:function(d){P({m:'theme',v:d?'d':'n'});},
         setTimes:function(j){P({m:'times',v:String(j)});},
         checkUpdate:function(u){P({m:'chk',v:String(u)});},
         applyUpdate:function(u){P({m:'app',v:String(u)});},
@@ -40,7 +41,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     override func viewDidLoad() {
         super.viewDidLoad()
         Updater.purgeIfStale()
-        view.backgroundColor = UIColor(red: 0.06, green: 0.10, blue: 0.16, alpha: 1)
+        view.backgroundColor = bgColor(day: traitCollection.userInterfaceStyle != .dark)
+        dayMode = traitCollection.userInterfaceStyle != .dark
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
 
@@ -78,7 +80,11 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         }
     }
 
-    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+    private var dayMode = false
+    private func bgColor(day: Bool) -> UIColor {
+        day ? UIColor(red: 0.953, green: 0.929, blue: 0.890, alpha: 1) : UIColor(red: 0.06, green: 0.10, blue: 0.16, alpha: 1)
+    }
+    override var preferredStatusBarStyle: UIStatusBarStyle { dayMode ? .darkContent : .lightContent }
 
     @objc private func foreground() {
         Notifier.shared.refreshStatus {
@@ -107,6 +113,12 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             present(a, animated: true)
         case "url":
             if let u = URL(string: v) { UIApplication.shared.open(u) }
+        case "theme":
+            dayMode = (v == "d")
+            view.backgroundColor = bgColor(day: dayMode)
+            web.backgroundColor = view.backgroundColor
+            web.scrollView.backgroundColor = view.backgroundColor
+            setNeedsStatusBarAppearanceUpdate()
         case "times":
             Notifier.shared.saveTimes(v)
         case "chk":
