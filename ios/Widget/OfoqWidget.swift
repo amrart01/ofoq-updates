@@ -374,9 +374,13 @@ struct LockView: View {
     private func circle(_ n: Prayer) -> some View {
         ZStack {
             AccessoryWidgetBackground()
-            Circle().stroke(Color.primary.opacity(0.22), lineWidth: 4).padding(3)
-            Circle().trim(from: 0, to: gone(n)).stroke(Color.primary, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                .rotationEffect(.degrees(-90)).padding(3).widgetAccentable()
+            // الدايرة بتبدأ من فوق، فلازم تفضل من غير انعكاس العربي
+            ZStack {
+                Circle().stroke(Color.white.opacity(0.25), lineWidth: 4)
+                Circle().trim(from: 0, to: gone(n)).stroke(Color.white, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .rotationEffect(.degrees(-90)).widgetAccentable()
+            }
+            .padding(3).environment(\.layoutDirection, .leftToRight)
             VStack(spacing: 0) {
                 Text(names[n.key] ?? "").font(lina(12.5))
                 Text(hm(n.at, "h:mm")).font(lina(16, true))
