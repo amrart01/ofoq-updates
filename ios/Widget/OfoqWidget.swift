@@ -13,6 +13,7 @@ struct PEntry: TimelineEntry {
     let tz: TimeZone
     let all: [Prayer]
     var next: Prayer? { all.first { $0.at > date } }
+    var last: Prayer? { all.last { $0.at <= date } }
     /// صلوات اليوم اللي فيه الصلاة الجاية
     var today: [Prayer] {
         guard let n = next else { return [] }
@@ -202,26 +203,151 @@ struct WidgetView: View {
     }
 }
 
+// MARK: - شاشة القفل (iOS 16 وأحدث)
+private let icons: [String: String] = ["f": "sunrise", "d": "sun.max", "a": "sun.min", "m": "sunset", "i": "moon.stars"]
+
+@available(iOS 16.0, *)
+struct LockView: View {
+    @Environment(\.widgetFamily) var family
+    let e: PEntry
+    /// الشكل التاني: الصلاة اللي فاتت «منذ» والجاية «بعد»
+    var two = false
+
+    private func hm(_ d: Date, _ format: String) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "ar_EG"); f.timeZone = e.tz; f.dateFormat = format
+        return f.string(from: d)
+    }
+
+    var body: some View {
+        content
+            .environment(\.layoutDirection, .rightToLeft)
+            .environment(\.locale, Locale(identifier: "ar_EG"))
+            .clearBackground()
+    }
+
+    @ViewBuilder private var content: some View {
+        if let n = e.next {
+            if family == .accessoryInline {
+                Label("\(names[n.key] ?? "") \(hm(n.at, "h:mm a"))", systemImage: icons[n.key] ?? "clock")
+            } else if family == .accessoryCircular {
+                circle(n)
+            } else if two {
+                VStack(spacing: 7) {
+                    if let l = e.last { row(l, "منذ").opacity(0.75) }
+                    row(n, "بعد")
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                next(n)
+            }
+        } else {
+            Text("افتح أفق").font(.headline)
+        }
+    }
+
+    private func next(_ n: Prayer) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 5) {
+                Image(systemName: icons[n.key] ?? "clock").font(.system(size: 13, weight: .medium))
+                Text("\(names[n.key] ?? "") بعد").font(.system(size: 15, weight: .semibold))
+            }
+            .widgetAccentable()
+            Text(n.at, style: .timer).font(.system(size: 25, weight: .semibold, design: .rounded).monospacedDigit())
+                .multilineTextAlignment(.leading).lineLimit(1).minimumScaleFactor(0.7)
+            Text(hm(n.at, "h:mm a")).font(.system(size: 13, weight: .medium)).opacity(0.7)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    private func row(_ p: Prayer, _ word: String) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: icons[p.key] ?? "clock").font(.system(size: 14, weight: .medium)).frame(width: 20)
+            Text("\(names[p.key] ?? "") \(word)").font(.system(size: 15, weight: .semibold)).lineLimit(1).fixedSize()
+            Spacer(minLength: 4)
+            Text(p.at, style: .timer).font(.system(size: 15, weight: .semibold, design: .rounded).monospacedDigit())
+                .multilineTextAlignment(.trailing).lineLimit(1).minimumScaleFactor(0.7)
+        }
+    }
+
+    private func circle(_ n: Prayer) -> some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            ProgressView(timerInterval: (e.last?.at ?? e.date)...n.at, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
+                .progressViewStyle(.circular).widgetAccentable()
+            VStack(spacing: 0) {
+                Text(names[n.key] ?? "").font(.system(size: 12, weight: .semibold))
+                Text(hm(n.at, "h:mm")).font(.system(size: 15, weight: .bold, design: .rounded))
+            }
+            .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 9)
+        }
+    }
+}
+
+private extension View {
+    @ViewBuilder func clearBackground() -> some View {
+        if #available(iOS 17.0, *) { containerBackground(for: .widget) { Color.clear } } else { self }
+    }
+}
+
+/// بيختار شكل الشاشة الرئيسية أو شاشة القفل حسب مكان الويدجت
+struct AnyWidgetView: View {
+    @Environment(\.widgetFamily) var family
+    let e: PEntry
+    var body: some View {
+        if #available(iOS 16.0, *), [.accessoryInline, .accessoryCircular, .accessoryRectangular].contains(family) { LockView(e: e) } else { WidgetView(e: e) }
+    }
+}
+
+private var families: [WidgetFamily] {
+    if #available(iOS 16.0, *) { return [.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular, .accessoryInline] }
+    return [.systemSmall, .systemMedium]
+}
+
 struct OldWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "OfoqPrayer", provider: Provider()) { WidgetView(e: $0) }
+        StaticConfiguration(kind: "OfoqPrayer", provider: Provider()) { AnyWidgetView(e: $0) }
             .configurationDisplayName("مواقيت الصلاة").description("الصلاة الجاية والعدّاد ومواقيت اليوم")
-            .supportedFamilies([.systemSmall, .systemMedium]).contentMarginsDisabled()
+            .supportedFamilies(families).contentMarginsDisabled()
+    }
+}
+
+@available(iOS 16.0, *)
+struct OldTwoWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "OfoqTwo", provider: Provider()) { LockView(e: $0, two: true) }
+            .configurationDisplayName("اللي فاتت والجاية").description("الصلاة اللي فاتت من إمتى، والجاية بعد قد إيه")
+            .supportedFamilies([.accessoryRectangular]).contentMarginsDisabled()
     }
 }
 
 @available(iOS 17.0, *)
 struct CityWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "OfoqPrayer", intent: PickCity.self, provider: CityProvider()) { WidgetView(e: $0) }
+        AppIntentConfiguration(kind: "OfoqPrayer", intent: PickCity.self, provider: CityProvider()) { AnyWidgetView(e: $0) }
             .configurationDisplayName("مواقيت الصلاة").description("الصلاة الجاية والعدّاد ومواقيت اليوم")
-            .supportedFamilies([.systemSmall, .systemMedium]).contentMarginsDisabled()
+            .supportedFamilies(families).contentMarginsDisabled()
     }
 }
+
+@available(iOS 17.0, *)
+struct CityTwoWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "OfoqTwo", intent: PickCity.self, provider: CityProvider()) { LockView(e: $0, two: true) }
+            .configurationDisplayName("اللي فاتت والجاية").description("الصلاة اللي فاتت من إمتى، والجاية بعد قد إيه")
+            .supportedFamilies([.accessoryRectangular]).contentMarginsDisabled()
+    }
+}
+
+@available(iOS 17.0, *)
+struct Bundle17: WidgetBundle { var body: some Widget { CityWidget(); CityTwoWidget() } }
+
+@available(iOS 16.0, *)
+struct Bundle16: WidgetBundle { var body: some Widget { OldWidget(); OldTwoWidget() } }
 
 @main
 struct OfoqWidgets {
     static func main() {
-        if #available(iOS 17.0, *) { CityWidget.main() } else { OldWidget.main() }
+        if #available(iOS 17.0, *) { Bundle17.main() } else if #available(iOS 16.0, *) { Bundle16.main() } else { OldWidget.main() }
     }
 }
