@@ -82,6 +82,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         web.scrollView.backgroundColor = view.backgroundColor
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.scrollView.bounces = false
+        lockZoom()
         web.navigationDelegate = self
         web.uiDelegate = self
         view.addSubview(web)
@@ -115,7 +116,23 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         }
     }
 
+    /// مفيش زوم في التطبيق، لا بالدوسة المزدوجة ولا بصباعين
+    private func lockZoom() {
+        let s = web.scrollView
+        s.minimumZoomScale = 1
+        s.maximumZoomScale = 1
+        s.pinchGestureRecognizer?.isEnabled = false
+    }
+
+    /// النظام ممكن يقفل عملية الصفحة لما الذاكرة تقل والتطبيق في الخلفية، من غير ده الشاشة بترجع فاضية
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        ready = false
+        point(false)
+        webView.load(URLRequest(url: URL(string: "ofoq://app/index.html")!))
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        lockZoom()
         webView.evaluateJavaScript("window.__ofoqAllowed=\(Notifier.shared.allowed);window.__ofoqSound=\(Notifier.shared.soundOn);")
         // بعد ما الصفحة ترجع لآخر مكان كنت فيه
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { self.ready = true; self.openPending() }
