@@ -19,16 +19,6 @@ jobs:
           xcrun -sdk iphonesimulator swiftc -target x86_64-apple-ios17.0-simulator r/W.swift ios/Widget/PrayerMath.swift ios/Widget/Cities.swift ios/Shared/AppGroup.swift ci/main.swift -o r/render > out/swiftc.txt 2>&1 || true
           xcrun simctl bootstatus $U -b > /dev/null
           xcrun simctl spawn $U $PWD/r/render $O > out/render.txt 2>&1 || true
-          mkdir -p ios/Web/snd ios/Ofoq/Sounds; cp index.html ios/Web/; cp snd/*.mp3 ios/Web/snd/
-          curl -fsSL -o /tmp/x.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip; unzip -q /tmp/x.zip -d /tmp/xg
-          (cd ios && /tmp/xg/xcodegen/bin/xcodegen generate && xcodebuild build -project Ofoq.xcodeproj -target Ofoq -sdk iphonesimulator -arch x86_64 -configuration Debug SYMROOT=$PWD/b CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- > ../out/build.txt 2>&1) || true
-          xcrun simctl install $U ios/b/Debug-iphonesimulator/Ofoq.app > out/install.txt 2>&1 || true
-          xcrun simctl launch $U app.ofoq.adhkar >> out/install.txt 2>&1 || true
-          sleep 45
-          xcrun simctl spawn $U pluginkit -m -v -p com.apple.widgetkit-extension 2>&1 | grep -i ofoq > out/pluginkit.txt || true
-          xcrun simctl io $U screenshot out/app.png || true
-          xcrun simctl spawn $U log show --last 3m --style compact --predicate 'eventMessage CONTAINS[c] "ofoq"' 2>/dev/null | grep -iE "chronod|OfoqWidget|widget" | cut -c1-400 | head -150 > out/chronod.txt || true
-          tail -60 out/build.txt > out/b.txt; rm out/build.txt
       - name: Save
         if: always()
         run: |
