@@ -4,7 +4,7 @@ on:
     branches: [sebha-check]
 jobs:
   t:
-    runs-on: macos-15-intel
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
@@ -12,7 +12,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp taf.json /dev/null; cd t; npm init -y >/dev/null; npm i playwright@1.63.0 >/dev/null; npx playwright install webkit >/dev/null 2>&1
+          cp taf.json /dev/null; cd t; npm init -y >/dev/null; npm i playwright@1.63.0 >/dev/null; npx playwright install --with-deps webkit >/dev/null 2>&1
           (cd .. && python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
           mkdir r; (node full.js webkit http://localhost:8765/ r/l light ios-native; node full.js webkit http://localhost:8765/ r/d dark ios-native) > r/report.txt 2>&1 || true
           cd r; git init -q -b sebha-result; git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm r; git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" sebha-result
