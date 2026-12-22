@@ -81,12 +81,15 @@ final class Notifier {
                 }
                 for (k, title, body) in [("s", "صلّ على النبي ﷺ", "اللهم صلّ وسلّم على نبينا محمد"), ("i", "استغفر الله", "أستغفر الله العظيم وأتوب إليه")] {
                     guard let o = r[k] as? [String: Any], (o["on"] as? Bool) == true else { continue }
+                    var voiceSound = tone
+                    if (o["snd"] as? Bool) != false, let vid = o["v"] as? String, vid.range(of: "^[sr][0-9]+$", options: .regularExpression) != nil,
+                       Bundle.main.url(forResource: vid, withExtension: "caf") != nil { voiceSound = vid + ".caf" }
                     let a = num(o["a"]), b = num(o["b"]), ev = max(15, num(o["ev"]))
                     var m = a
                     var guardN = 0
                     while m <= b && guardN < 40 {
                         let at = base.addingTimeInterval(m * 60)
-                        if at > now { items.append(Item(at: at, title: title, body: body, sound: tone)) }
+                        if at > now { items.append(Item(at: at, title: title, body: body, sound: voiceSound)) }
                         m += ev
                         guardN += 1
                     }
@@ -100,7 +103,7 @@ final class Notifier {
             let city = (a["city"] as? String) ?? ""
             let names = ["f": "الفجر", "d": "الظهر", "a": "العصر", "m": "المغرب", "i": "العشاء"]
             let v = (a["v"] as? String) ?? "a8"
-            let adhanSound = (v == "a9") ? "a9.caf" : "a8.caf"
+            let adhanSound = (v.range(of: "^a[1-9]$", options: .regularExpression) != nil && Bundle.main.url(forResource: v, withExtension: "caf") != nil) ? v + ".caf" : "a8.caf"
             let pre = num(a["pre"])
             for e in l where e.count == 2 {
                 let ms = num(e[0])
@@ -115,8 +118,10 @@ final class Notifier {
             }
         }
 
-        items.sort { $0.at < $1.at }
-        let pick = Array(items.prefix(60))
+        // الأذان له حصة ثابتة عشان تذكيرات الصلاة على النبي ما تاكلش الـ٦٠ إشعار كلهم
+        let adhanItems = items.filter { $0.sound != nil && $0.sound!.hasPrefix("a") }.sorted { $0.at < $1.at }
+        let otherItems = items.filter { !($0.sound != nil && $0.sound!.hasPrefix("a")) }.sorted { $0.at < $1.at }
+        let pick = (Array(adhanItems.prefix(30)) + Array(otherItems.prefix(60 - min(30, adhanItems.count)))).sorted { $0.at < $1.at }
         center.removeAllPendingNotificationRequests()
         for (i, it) in pick.enumerated() {
             let c = UNMutableNotificationContent()
@@ -135,7 +140,7 @@ final class Notifier {
         c.title = adhan ? "تجربة الأذان" : "أفق"
         c.body = adhan ? "كده الأذان هيجيلك وقت الصلاة" : "تجربة التنبيه"
         let v = (obj("adhan")["v"] as? String) ?? "a8"
-        c.sound = adhan ? sound(v == "a9" ? "a9.caf" : "a8.caf") : sound(toneFile())
+        c.sound = adhan ? sound((v.range(of: "^a[1-9]$", options: .regularExpression) != nil && Bundle.main.url(forResource: v, withExtension: "caf") != nil) ? v + ".caf" : "a8.caf") : sound(toneFile())
         let t = UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false)
         center.add(UNNotificationRequest(identifier: "ofoq-test", content: c, trigger: t), withCompletionHandler: nil)
     }
