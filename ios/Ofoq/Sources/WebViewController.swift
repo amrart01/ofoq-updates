@@ -2,11 +2,17 @@ import UIKit
 import WebKit
 import AVFoundation
 import CoreLocation
+import CoreMotion
 
 final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate, CLLocationManagerDelegate {
     private var web: WKWebView!
     private let impact = UIImpactFeedbackGenerator(style: .light)
     private let loc = CLLocationManager()
+    private let motion = CMMotionManager()
+    private var pointing = false
+    /// الصفحة اللي الويدجت طلبت تفتحها قبل ما التطبيق يخلص تحميل
+    private var pending: String?
+    private var ready = false
 
     private let shim = """
     (function(){
@@ -27,6 +33,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         setTimes:function(j){P({m:'times',v:String(j)});},
         checkUpdate:function(u){P({m:'chk',v:String(u)});},
         applyUpdate:function(u){P({m:'app',v:String(u)});},
+        compass:function(on){P({m:'cmp',v:on?'1':'0'});},
         nativeCode:function(){return 99;}, notes:function(){return 2;}
       };
       navigator.vibrate=function(p){P({m:'haptic',v:(Array.isArray(p)&&p.length>1)?'p':'l'});return true;};
@@ -37,7 +44,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
       };
       try{Object.defineProperty(navigator,'geolocation',{value:geo,configurable:true});}catch(e){}
       window.__geoRes=function(a,o,c){var g=window.__geo;if(g&&g.ok)g.ok({coords:{latitude:a,longitude:o,accuracy:c},timestamp:Date.now()});};
-      window.__geoErr=function(){var g=window.__geo;if(g&&g.err)g.err({code:1,message:'denied'});};
+      window.__geoErr=function(c){var g=window.__geo;if(g&&g.err)g.err({code:c||1,message:'location'});};
     })();
     """
 
@@ -84,6 +91,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             web.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
         loc.delegate = self
+        loc.desiredAccuracy = kCLLocationAccuracyBest
+        loc.headingFilter = kCLHeadingFilterNone
+        loc.headingOrientation = .portrait
 
         NotificationCenter.default.addObserver(self, selector: #selector(foreground), name: UIApplication.willEnterForegroundNotification, object: nil)
         Notifier.shared.refreshStatus {
@@ -106,6 +116,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         webView.evaluateJavaScript("window.__ofoqAllowed=\(Notifier.shared.allowed);window.__ofoqSound=\(Notifier.shared.soundOn);")
+        // بعد ما الصفحة ترجع لآخر مكان كنت فيه
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { self.ready = true; self.openPending() }
     }
 
     func userContentController(_ uc: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -144,6 +156,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
                     if r.contains("true") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { self.web.load(URLRequest(url: URL(string: "ofoq://app/index.html")!)) } }
                 }
             }
+        case "cmp": point(v == "1")
         case "geo":
             let st = loc.authorizationStatus
             if st == .denied || st == .restricted { web.evaluateJavaScript("__geoErr()"); return }
@@ -163,7 +176,46 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         web.evaluateJavaScript("__geoRes(\(l.coordinate.latitude),\(l.coordinate.longitude),\(l.horizontalAccuracy))")
     }
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        web.evaluateJavaScript("__geoErr()")
+        web.evaluateJavaScript("__geoErr(\((error as? CLError)?.code == .denied ? 1 : 2))")
+    }
+
+    // البوصلة: بتشتغل وشاشة القبلة مفتوحة بس. بنبعت الشمال المغناطيسي والصفحة بتصلّحه للشمال الحقيقي حسب المكان.
+    private func point(_ on: Bool) {
+        guard on else {
+            pointing = false
+            loc.stopUpdatingHeading()
+            motion.stopAccelerometerUpdates()
+            return
+        }
+        guard CLLocationManager.headingAvailable() else {
+            web.evaluateJavaScript("window.ofoqHead&&ofoqHead({none:1})")
+            return
+        }
+        pointing = true
+        motion.accelerometerUpdateInterval = 0.2
+        if motion.isAccelerometerAvailable { motion.startAccelerometerUpdates() }
+        loc.startUpdatingHeading()
+    }
+    func locationManager(_ manager: CLLocationManager, didUpdateHeading h: CLHeading) {
+        guard pointing else { return }
+        var tilt = 0.0
+        if let a = motion.accelerometerData?.acceleration {
+            let g = max(0.01, (a.x * a.x + a.y * a.y + a.z * a.z).squareRoot())
+            tilt = acos(min(1, max(-1, -a.z / g))) * 180 / .pi
+        }
+        web.evaluateJavaScript("window.ofoqHead&&ofoqHead({h:\(h.magneticHeading),a:\(h.headingAccuracy),z:\(tilt)})")
+    }
+    func locationManagerShouldDisplayHeadingCalibration(_ manager: CLLocationManager) -> Bool { pointing }
+
+    /// الويدجت بتفتح شاشة معينة: q القبلة
+    func open(page: String) {
+        pending = page
+        openPending()
+    }
+    private func openPending() {
+        guard ready, let p = pending else { return }
+        pending = nil
+        web.evaluateJavaScript("window.ofoqOpen&&ofoqOpen('\(p)')")
     }
 
     // الروابط الخارجية تتفتح في المتصفح
