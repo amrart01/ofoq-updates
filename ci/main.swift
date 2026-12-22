@@ -20,6 +20,12 @@ MainActor.assumeIsolated {
         let r = ImageRenderer(content: v); r.scale = 3
         if let d = r.uiImage?.pngData() { try? d.write(to: URL(fileURLWithPath: out + "/" + name + ".png")) } else { print("no image", name) }
     }
+    @MainActor func qib(_ f: WidgetFamily, _ w: CGFloat, _ name: String) {
+        let e = previewEntry(nil); print("qibla", e.qibla ?? -1)
+        let r = ImageRenderer(content: QiblaView(e: e, forced: f).frame(width: w, height: w).foregroundColor(.white).background(ZStack { if f == .systemSmall { Sky() } else { Color.gray } })); r.scale = 3
+        if let d = r.uiImage?.pngData() { try? d.write(to: URL(fileURLWithPath: out + "/" + name + ".png")) }
+    }
+    qib(.systemSmall, 170, "qibla"); qib(.accessoryCircular, 72, "qcirc")
     shot(nil, false, "small"); shot(nil, true, "medium")
     lock(.accessoryRectangular, false, 160, 72, "rect"); lock(.accessoryRectangular, true, 160, 72, "two"); lock(.accessoryCircular, false, 72, 72, "circle"); lock(.accessoryInline, false, 230, 24, "inline")
 }

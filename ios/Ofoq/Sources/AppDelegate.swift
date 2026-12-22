@@ -14,6 +14,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         return true
     }
 
+    // الضغط على القبلة في الويدجت
+    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        guard url.scheme == "ofoqapp", url.host == "qibla" else { return false }
+        (window?.rootViewController as? WebViewController)?.open(page: "q")
+        return true
+    }
+
     // الإشعار يظهر حتى والتطبيق مفتوح
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         completionHandler([.banner, .list, .sound])

@@ -13,6 +13,8 @@ struct PEntry: TimelineEntry {
     let tz: TimeZone
     let all: [Prayer]
     var hijri = ""
+    /// اتجاه القبلة من الشمال الحقيقي بالدرجات
+    var qibla: Int?
     var next: Prayer? { all.first { $0.at > date } }
     var last: Prayer? { all.last { $0.at <= date } }
     /// صلوات اليوم اللي فيه الصلاة الجاية
@@ -29,10 +31,11 @@ private struct Source {
     let city: String, tz: TimeZone, all: [Prayer]
     /// التاريخ الهجري زي ما التطبيق بيعرضه، لو قدرنا نوصل لبياناته
     var days: [(Date, String)] = []
+    var qibla: Int?
 
     func entry(_ d: Date, _ shift: Int) -> PEntry {
         let h = (shift == 0 ? days.last { $0.0 <= d }?.1 : nil) ?? hijri(d, tz, shift)
-        return PEntry(date: d, city: city, tz: tz, all: all, hijri: h)
+        return PEntry(date: d, city: city, tz: tz, all: all, hijri: h, qibla: qibla)
     }
 }
 
@@ -55,7 +58,7 @@ private func compute(_ name: String, _ lat: Double, _ lon: Double, _ tz: String,
         out += PrayerMath.day(Date().addingTimeInterval(Double(q) * 86400), lat: lat, lon: lon, m: m).map { Prayer(key: $0.0, at: $0.1) }
     }
     out.sort { $0.at < $1.at }
-    return Source(city: name, tz: TimeZone(identifier: tz) ?? .current, all: out)
+    return Source(city: name, tz: TimeZone(identifier: tz) ?? .current, all: out, qibla: Qibla.from(lat, lon))
 }
 
 private func shared() -> Source? {
@@ -75,7 +78,7 @@ private func shared() -> Source? {
         guard e.count == 2, let ms = (e[0] as? NSNumber)?.doubleValue, let t = e[1] as? String else { return nil }
         return (Date(timeIntervalSince1970: ms / 1000), t)
     }
-    return Source(city: (o["city"] as? String) ?? "", tz: .current, all: out, days: days)
+    return Source(city: (o["city"] as? String) ?? "", tz: .current, all: out, days: days, qibla: (o["q"] as? NSNumber)?.intValue)
 }
 
 private func located() -> Source? {
@@ -217,7 +220,11 @@ struct WidgetView: View {
 
     private func small(_ n: Prayer) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(e.hijri).font(lina(13)).foregroundColor(gold).minimumScaleFactor(0.7)
+            HStack(spacing: 4) {
+                Text(e.hijri).font(lina(13)).foregroundColor(gold).minimumScaleFactor(0.7)
+                Spacer(minLength: 2)
+                if let q = e.qibla { QiblaChip(deg: q, word: false) }
+            }
             Spacer(minLength: 0)
             Text(names[n.key] ?? "").font(lina(33, true)).foregroundColor(ivory)
             Text("الأذان \(hm(n.at))").font(lina(13)).foregroundColor(ivory.opacity(0.7)).padding(.top, 1)
@@ -233,6 +240,7 @@ struct WidgetView: View {
                 Text(e.hijri).foregroundColor(gold)
                 Spacer(minLength: 8)
                 Text(e.city).foregroundColor(ivory.opacity(0.62))
+                if let q = e.qibla { Link(destination: Qibla.link) { QiblaChip(deg: q, word: true) }.padding(.leading, 6) }
             }
             .font(lina(13))
             Spacer(minLength: 0)
@@ -292,6 +300,150 @@ struct WidgetView: View {
         } else {
             Circle().fill(past ? Color(red: 0.62, green: 0.55, blue: 0.47) : Color(red: 0.27, green: 0.32, blue: 0.42)).frame(width: 7, height: 7)
         }
+    }
+}
+
+// MARK: - القبلة
+enum Qibla {
+    static let link = URL(string: "ofoqapp://qibla")!
+    static let sides = ["الشمال", "الشمال الشرقي", "الشرق", "الجنوب الشرقي", "الجنوب", "الجنوب الغربي", "الغرب", "الشمال الغربي"]
+
+    static func from(_ lat: Double, _ lon: Double) -> Int {
+        let r = Double.pi / 180, d = (39.8262 - lon) * r, b = 21.4225 * r, a = lat * r
+        let v = atan2(sin(d) * cos(b), cos(a) * sin(b) - sin(a) * cos(b) * cos(d)) / r
+        return Int(((v + 360).truncatingRemainder(dividingBy: 360)).rounded()) % 360
+    }
+    static func text(_ deg: Int) -> String { digits(deg) + "°" }
+}
+
+/// راس السهم، بيشاور لفوق قبل التدوير
+struct ArrowHead: Shape {
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            p.move(to: CGPoint(x: r.midX, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+            p.addLine(to: CGPoint(x: r.midX, y: r.maxY - r.height * 0.22)); p.addLine(to: CGPoint(x: r.minX, y: r.maxY)); p.closeSubpath()
+        }
+    }
+}
+
+struct QiblaChip: View {
+    let deg: Int
+    let word: Bool
+    var body: some View {
+        HStack(spacing: 4) {
+            ZStack {
+                Circle().stroke(gold.opacity(0.45), lineWidth: 1.2)
+                ArrowHead().fill(amber).frame(width: 7, height: 9.5).rotationEffect(.degrees(Double(deg)))
+            }
+            .frame(width: 16.5, height: 16.5).environment(\.layoutDirection, .leftToRight)
+            Text((word ? "القبلة " : "") + Qibla.text(deg)).font(lina(13, true)).foregroundColor(amber).fixedSize()
+        }
+    }
+}
+
+struct Cube: Shape {
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            let q = r.height * 0.22
+            p.move(to: CGPoint(x: r.minX, y: r.minY + q)); p.addLine(to: CGPoint(x: r.midX, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX, y: r.minY + q))
+            p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - q)); p.addLine(to: CGPoint(x: r.midX, y: r.maxY)); p.addLine(to: CGPoint(x: r.minX, y: r.maxY - q)); p.closeSubpath()
+        }
+    }
+}
+
+struct Belt: Shape {
+    func path(in r: CGRect) -> Path {
+        Path { p in p.move(to: CGPoint(x: r.minX, y: r.height * 0.42)); p.addLine(to: CGPoint(x: r.midX, y: r.height * 0.64)); p.addLine(to: CGPoint(x: r.maxX, y: r.height * 0.42)) }
+    }
+}
+
+/// قرص ثابت: الشمال فوق والكعبة في اتجاهها. البوصلة الحية جوه التطبيق.
+struct QiblaDial: View {
+    let deg: Int
+    var body: some View {
+        GeometryReader { g in
+            let s = min(g.size.width, g.size.height), c = CGPoint(x: g.size.width / 2, y: g.size.height / 2), r = s / 2 - 10
+            ZStack {
+                ForEach(0..<36, id: \.self) { i in
+                    let big = i % 9 == 0
+                    Capsule().fill(ivory.opacity(big ? 0.8 : 0.3)).frame(width: big ? 2 : 1.2, height: big ? 7 : 4.5)
+                        .offset(y: -r + (big ? 3.5 : 2.25)).rotationEffect(.degrees(Double(i) * 10))
+                }
+                Text("ش").font(lina(12, true)).foregroundColor(Color(red: 0.93, green: 0.54, blue: 0.39)).offset(y: -r + 16)
+                ZStack {
+                    Capsule().fill(gold.opacity(0.6)).frame(width: 2.4, height: r * 0.5).offset(y: -r * 0.25)
+                    ArrowHead().fill(amber).frame(width: 12, height: 15).offset(y: -r * 0.6)
+                    ZStack {
+                        Circle().fill(gold)
+                        Cube().fill(Color(red: 0.09, green: 0.075, blue: 0.06)).frame(width: 10, height: 12)
+                        Belt().stroke(Color(red: 0.91, green: 0.7, blue: 0.37), lineWidth: 1.4).frame(width: 10, height: 12)
+                    }
+                    .frame(width: 21, height: 21).rotationEffect(.degrees(-Double(deg))).offset(y: -r)
+                }
+                .rotationEffect(.degrees(Double(deg)))
+                Circle().fill(Color(red: 0.08, green: 0.13, blue: 0.23)).frame(width: 7, height: 7).overlay(Circle().stroke(gold, lineWidth: 2))
+            }
+            .position(c)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
+struct QiblaView: View {
+    @Environment(\.widgetFamily) var family
+    let e: PEntry
+
+    var body: some View {
+        content.environment(\.layoutDirection, .rightToLeft).widgetURL(Qibla.link)
+    }
+
+    @ViewBuilder private var content: some View {
+        if #available(iOS 16.0, *), family == .accessoryCircular { circle.clearBackground() } else { home.skyBackground() }
+    }
+
+    private var home: some View {
+        VStack(spacing: 1) {
+            QiblaDial(deg: e.qibla ?? 0)
+            Text("القبلة " + Qibla.text(e.qibla ?? 0)).font(lina(16, true)).foregroundColor(ivory)
+            Text(Qibla.sides[Int((Double(e.qibla ?? 0) / 45).rounded()) % 8]).font(lina(12.5)).foregroundColor(ivory.opacity(0.7))
+        }
+        .lineLimit(1).padding(.top, 8).padding(.bottom, 12).frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    @available(iOS 16.0, *)
+    private var circle: some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            ZStack {
+                Circle().stroke(Color.white.opacity(0.25), lineWidth: 2.5)
+                Capsule().fill(Color.white).frame(width: 2.5, height: 7).offset(y: -24)
+                ArrowHead().fill(Color.white).frame(width: 11, height: 13).offset(y: -19).rotationEffect(.degrees(Double(e.qibla ?? 0))).widgetAccentable()
+            }
+            .padding(3).environment(\.layoutDirection, .leftToRight)
+            Text(Qibla.text(e.qibla ?? 0)).font(lina(13, true)).lineLimit(1)
+        }
+    }
+}
+
+private var qiblaFamilies: [WidgetFamily] {
+    if #available(iOS 16.0, *) { return [.systemSmall, .accessoryCircular] }
+    return [.systemSmall]
+}
+
+struct OldQiblaWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "OfoqQibla", provider: Provider()) { QiblaView(e: $0) }
+            .configurationDisplayName("اتجاه القبلة").description("اتجاه القبلة من مكانك، والضغط بيفتح البوصلة")
+            .supportedFamilies(qiblaFamilies).contentMarginsDisabled()
+    }
+}
+
+@available(iOS 17.0, *)
+struct CityQiblaWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "OfoqQibla", intent: PickCity.self, provider: CityProvider()) { QiblaView(e: $0) }
+            .configurationDisplayName("اتجاه القبلة").description("اتجاه القبلة من مكانك، والضغط بيفتح البوصلة")
+            .supportedFamilies(qiblaFamilies).contentMarginsDisabled()
     }
 }
 
@@ -446,14 +598,16 @@ struct CityTwoWidget: Widget {
 }
 
 @available(iOS 17.0, *)
-struct Bundle17: WidgetBundle { var body: some Widget { CityWidget(); CityTwoWidget() } }
+struct Bundle17: WidgetBundle { var body: some Widget { CityWidget(); CityTwoWidget(); CityQiblaWidget() } }
 
 @available(iOS 16.0, *)
-struct Bundle16: WidgetBundle { var body: some Widget { OldWidget(); OldTwoWidget() } }
+struct Bundle16: WidgetBundle { var body: some Widget { OldWidget(); OldTwoWidget(); OldQiblaWidget() } }
+
+struct Bundle15: WidgetBundle { var body: some Widget { OldWidget(); OldQiblaWidget() } }
 
 @main
 struct OfoqWidgets {
     static func main() {
-        if #available(iOS 17.0, *) { Bundle17.main() } else if #available(iOS 16.0, *) { Bundle16.main() } else { OldWidget.main() }
+        if #available(iOS 17.0, *) { Bundle17.main() } else if #available(iOS 16.0, *) { Bundle16.main() } else { Bundle15.main() }
     }
 }

@@ -17,6 +17,8 @@ jobs:
           python3 ci/prep.py ios/Widget/OfoqWidget.swift r/W.swift
           printf 'func previewEntry(_ id: String?) -> PEntry { entry(id) }\nfunc previewCount(_ id: String?) -> Int { makeTimeline(id).entries.count }\n' >> r/W.swift
           xcrun -sdk iphonesimulator swiftc -target x86_64-apple-ios17.0-simulator r/W.swift ios/Widget/PrayerMath.swift ios/Widget/Cities.swift ios/Shared/AppGroup.swift ci/main.swift -o r/render > out/swiftc.txt 2>&1 || true
+          xcrun -sdk iphonesimulator swiftc -typecheck -target x86_64-apple-ios15.0-simulator ios/Ofoq/Sources/*.swift ios/Shared/*.swift > out/app.txt 2>&1 || true
+          mkdir -p r15; xcrun -sdk iphonesimulator swiftc -typecheck -parse-as-library -target x86_64-apple-ios15.0-simulator ios/Widget/*.swift ios/Shared/*.swift > out/w15.txt 2>&1 || true
           xcrun simctl bootstatus $U -b > /dev/null
           xcrun simctl spawn $U $PWD/r/render $O $PWD/ios/Widget/Fonts > out/render.txt 2>&1 || true
       - name: Save
