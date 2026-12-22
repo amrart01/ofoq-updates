@@ -15,6 +15,20 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     private var pending: String?
     private var ready = false
 
+    /// نسخة المتجر مفيهاش تحديث من بره المتجر
+    #if STORE
+    private let updates = ""
+    #else
+    private let updates = """
+    (function(){
+      var P=function(o){try{window.webkit.messageHandlers.ofoq.postMessage(o);}catch(e){}}, N=window.OfoqNative;
+      N.checkUpdate=function(u){P({m:'chk',v:String(u)});};
+      N.applyUpdate=function(u){P({m:'app',v:String(u)});};
+      N.nativeCode=function(){return 99;};
+    })();
+    """
+    #endif
+
     private let shim = """
     (function(){
       document.documentElement.classList.add('ios-native');
@@ -32,10 +46,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         openUrl:function(u){P({m:'url',v:String(u)});},
         setTheme:function(d){P({m:'theme',v:d?'d':'n'});},
         setTimes:function(j){P({m:'times',v:String(j)});},
-        checkUpdate:function(u){P({m:'chk',v:String(u)});},
-        applyUpdate:function(u){P({m:'app',v:String(u)});},
         compass:function(on){P({m:'cmp',v:on?'1':'0'});},
-        nativeCode:function(){return 99;}, notes:function(){return 2;}
+        notes:function(){return 2;}
       };
       navigator.vibrate=function(p){P({m:'haptic',v:(Array.isArray(p)&&p.length>1)?'p':'l'});return true;};
       var geo={
@@ -58,7 +70,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        #if !STORE
         Updater.purgeIfStale()
+        #endif
         view.backgroundColor = bgColor(day: traitCollection.userInterfaceStyle != .dark)
         dayMode = traitCollection.userInterfaceStyle != .dark
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
@@ -71,7 +85,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         cfg.setURLSchemeHandler(WebHandler(root: webRoot), forURLScheme: "ofoq")
         let uc = WKUserContentController()
         uc.addUserScript(WKUserScript(source: "window.__ofoqWidget='\(widgetState)';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        uc.addUserScript(WKUserScript(source: shim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        uc.addUserScript(WKUserScript(source: shim + updates, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         uc.add(self, name: "ofoq")
         cfg.userContentController = uc
 
@@ -165,6 +179,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             else { impact.impactOccurred() }
         case "times":
             Notifier.shared.saveTimes(v)
+        #if !STORE
         case "chk":
             Updater.check(base: v) { r in DispatchQueue.main.async { self.web.evaluateJavaScript("ofoqUpd(\(r))") } }
         case "app":
@@ -174,6 +189,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
                     if r.contains("true") { DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { self.web.load(URLRequest(url: URL(string: "ofoq://app/index.html")!)) } }
                 }
             }
+        #endif
         case "cmp": point(v == "1")
         case "geo":
             let st = loc.authorizationStatus

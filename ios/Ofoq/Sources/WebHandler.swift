@@ -6,8 +6,10 @@ final class WebHandler: NSObject, WKURLSchemeHandler {
     let root: URL
     init(root: URL) { self.root = root }
     private func locate(_ rel: String) -> URL {
+        #if !STORE
         let u = Updater.dir.appendingPathComponent(rel)
         if FileManager.default.fileExists(atPath: u.path) { return u }
+        #endif
         return root.appendingPathComponent(rel)
     }
 

@@ -1,3 +1,4 @@
+#if !STORE
 import Foundation
 import CryptoKit
 
@@ -69,3 +70,4 @@ enum Updater {
         }
     }
 }
+#endif

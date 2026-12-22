@@ -1,18 +1,18 @@
-name: Build iOS (unsigned IPA)
+name: Check iOS store build
 on:
-  workflow_dispatch:
   push:
-    paths: ['ios/**', 'index.html', 'snd/**', '.github/workflows/ios.yml']
+    branches: [store-build]
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-26
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Prepare web + sounds
         run: |
-          cp index.html ios/Web/index.html
+          cp store/index.html ios/Web/index.html
+          cp taf.json ios/Web/taf.json
           mkdir -p ios/Web/snd ios/Ofoq/Sounds
           cp snd/*.mp3 ios/Web/snd/
           cp ios/extra-snd/*.mp3 ios/Web/snd/
@@ -28,9 +28,12 @@ jobs:
           cd ios && /tmp/xg/xcodegen/bin/xcodegen generate
       - name: Build
         run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          xcodebuild -version
           cd ios
           CODE=$(python3 -c "import json;print(json.load(open('../version.json'))['code'])")
-          xcodebuild CURRENT_PROJECT_VERSION=$CODE -project Ofoq.xcodeproj -scheme Ofoq -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -60
+          set -o pipefail
+          xcodebuild CURRENT_PROJECT_VERSION=$CODE SWIFT_ACTIVE_COMPILATION_CONDITIONS=STORE -project Ofoq.xcodeproj -scheme Ofoq -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee /tmp/log.txt | tail -60
       - name: Embed entitlements (ad-hoc)
         run: |
           cd ios/build/Build/Products/Release-iphoneos
@@ -41,14 +44,13 @@ jobs:
           cd ios/build/Build/Products/Release-iphoneos
           mkdir Payload && cp -R Ofoq.app Payload/
           zip -qr "$GITHUB_WORKSPACE/Ofoq-unsigned.ipa" Payload
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Ofoq-unsigned-ipa
-          path: Ofoq-unsigned.ipa
-      - name: Release
-        if: github.ref == 'refs/heads/main'
+      - name: Report
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete ios-latest --yes --cleanup-tag || true
-          gh release create ios-latest Ofoq-unsigned.ipa --title "Ofoq iOS (unsigned)" --notes "نسخة آيفون غير موقّعة للتثبيت عبر AltStore / Sideloadly" --target main
+          mkdir r && cd r && git init -q -b store-result
+          A=../ios/build/Build/Products/Release-iphoneos/Ofoq.app
+          { xcodebuild -version; grep -E "error:|warning:" /tmp/log.txt | sort -u | head -40; plutil -p $A/Info.plist; du -sh $A; find $A -maxdepth 2 | head -80; grep -c "ofoq-updates" $A/Web/index.html; strings $A/Ofoq | grep -ciE "checkUpdate|applyUpdate|webupdate|version.json"; } > report.txt 2>&1 || true
+          git add -A && git -c user.name=ci -c user.email=ci@localhost commit -qm report
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" store-result
