@@ -166,7 +166,7 @@ final class Notifier {
     }
 
     func saveTimes(_ json: String) {
-        UserDefaults(suiteName: "group.app.ofoq.adhkar")?.set(json, forKey: "times")
+        AppGroup.defaults?.set(json, forKey: "times")
         WidgetCenter.shared.reloadAllTimelines()
     }
 

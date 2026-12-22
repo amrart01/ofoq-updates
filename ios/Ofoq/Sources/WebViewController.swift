@@ -41,6 +41,13 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     })();
     """
 
+    /// حالة الويدجت بعد التثبيت: بعض برامج التثبيت بتشيل الإضافات من التطبيق
+    private var widgetState: String {
+        let u = Bundle.main.builtInPlugInsURL?.appendingPathComponent("OfoqWidget.appex")
+        guard let p = u?.path, FileManager.default.fileExists(atPath: p) else { return "gone" }
+        return AppGroup.id == nil ? "alone" : "ok"
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         Updater.purgeIfStale()
@@ -55,6 +62,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         let webRoot = Bundle.main.bundleURL.appendingPathComponent("Web")
         cfg.setURLSchemeHandler(WebHandler(root: webRoot), forURLScheme: "ofoq")
         let uc = WKUserContentController()
+        uc.addUserScript(WKUserScript(source: "window.__ofoqWidget='\(widgetState)';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         uc.addUserScript(WKUserScript(source: shim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         uc.add(self, name: "ofoq")
         cfg.userContentController = uc
