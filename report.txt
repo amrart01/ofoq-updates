@@ -1,0 +1,109 @@
+Xcode 26.3
+Build version 17C529
+{
+  "BuildMachineOSBuild" => "24H241"
+  "CFBundleDevelopmentRegion" => "en"
+  "CFBundleDisplayName" => "أفق"
+  "CFBundleExecutable" => "Ofoq"
+  "CFBundleIcons" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+      ]
+      "CFBundleIconName" => "AppIcon"
+    }
+  }
+  "CFBundleIcons~ipad" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+        1 => "AppIcon76x76"
+      ]
+    }
+  }
+  "CFBundleIdentifier" => "app.ofoq.adhkar"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleName" => "Ofoq"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "5.53"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneOS"
+  ]
+  "CFBundleURLTypes" => [
+    0 => {
+      "CFBundleURLName" => "app.ofoq.adhkar"
+      "CFBundleURLSchemes" => [
+        0 => "ofoqapp"
+      ]
+    }
+  ]
+  "CFBundleVersion" => "124"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "23C57"
+  "DTPlatformName" => "iphoneos"
+  "DTPlatformVersion" => "26.2"
+  "DTSDKBuild" => "23C57"
+  "DTSDKName" => "iphoneos26.2"
+  "DTXcode" => "2630"
+  "DTXcodeBuild" => "17C529"
+  "ITSAppUsesNonExemptEncryption" => 0
+  "MinimumOSVersion" => "15.0"
+  "NSLocationWhenInUseUsageDescription" => "لحساب مواقيت الصلاة واتجاه القبلة حسب مكانك"
+  "UIBackgroundModes" => [
+    0 => "audio"
+  ]
+  "UIDeviceFamily" => [
+    0 => 1
+  ]
+  "UILaunchScreen" => {
+  }
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+  ]
+}
+ 25M	../ios/build/Build/Products/Release-iphoneos/Ofoq.app
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/s3.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/_CodeSignature
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/_CodeSignature/CodeResources
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/s2.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/s1.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/r1.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/a5.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/PlugIns
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/PlugIns/OfoqWidget.appex
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/AppIcon60x60@2x.png
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/Web
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/Web/index.html
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/Web/taf.json
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/Web/snd
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/Web/quran.js
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/Ofoq
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/a4.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/n9.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/a6.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/a7.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/n8.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/a3.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/a2.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/a1.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/n3.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/n2.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/n0.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/Assets.car
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/n1.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/AppIcon76x76@2x~ipad.png
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/n5.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/n4.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/PrivacyInfo.xcprivacy
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/n6.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/a9.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/a8.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/n7.caf
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/Info.plist
+../ios/build/Build/Products/Release-iphoneos/Ofoq.app/PkgInfo
+0
+0
