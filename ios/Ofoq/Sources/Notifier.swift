@@ -8,10 +8,12 @@ final class Notifier {
     private let ud = UserDefaults.standard
     private let center = UNUserNotificationCenter.current()
     var allowed = false
+    var soundOn = true
 
     func refreshStatus(_ done: (() -> Void)? = nil) {
         center.getNotificationSettings { s in
             self.allowed = (s.authorizationStatus == .authorized || s.authorizationStatus == .provisional)
+            self.soundOn = !self.allowed || s.soundSetting != .disabled
             DispatchQueue.main.async { done?() }
         }
     }
@@ -53,6 +55,22 @@ final class Notifier {
         return .default
     }
 
+    private func has(_ id: String) -> Bool { Bundle.main.url(forResource: id, withExtension: "caf") != nil }
+
+    /// صوت الصلاة على النبي (s) والاستغفار (i): التسجيل المختار، ولو ناقص يبقى الأول
+    private func voiceFile(_ kind: String) -> String? {
+        let o = obj("rem")[kind] as? [String: Any] ?? [:]
+        if (o["snd"] as? Bool) == false { return toneFile() }
+        let first = kind == "i" ? "r1" : "s1"
+        let v = o["v"] as? String ?? first
+        return (v.hasPrefix(String(first.prefix(1))) && has(v) ? v : first) + ".caf"
+    }
+
+    private func adhanFile() -> String {
+        let v = obj("adhan")["v"] as? String ?? "a1"
+        return (v.hasPrefix("a") && has(v) ? v : "a8") + ".caf"
+    }
+
     private struct Item { let at: Date; let title: String; let body: String; let sound: String? }
 
     func reschedule() {
@@ -81,9 +99,7 @@ final class Notifier {
                 }
                 for (k, title, body) in [("s", "صلّ على النبي ﷺ", "اللهم صلّ وسلّم على نبينا محمد"), ("i", "استغفر الله", "أستغفر الله العظيم وأتوب إليه")] {
                     guard let o = r[k] as? [String: Any], (o["on"] as? Bool) == true else { continue }
-                    var voiceSound = tone
-                    if (o["snd"] as? Bool) != false, let vid = o["v"] as? String, vid.range(of: "^[sr][0-9]+$", options: .regularExpression) != nil,
-                       Bundle.main.url(forResource: vid, withExtension: "caf") != nil { voiceSound = vid + ".caf" }
+                    let voiceSound = voiceFile(k)
                     let a = num(o["a"]), b = num(o["b"]), ev = max(15, num(o["ev"]))
                     var m = a
                     var guardN = 0
@@ -102,8 +118,7 @@ final class Notifier {
         if (a["on"] as? Bool) ?? false, let l = a["l"] as? [[Any]] {
             let city = (a["city"] as? String) ?? ""
             let names = ["f": "الفجر", "d": "الظهر", "a": "العصر", "m": "المغرب", "i": "العشاء"]
-            let v = (a["v"] as? String) ?? "a8"
-            let adhanSound = (v.range(of: "^a[1-9]$", options: .regularExpression) != nil && Bundle.main.url(forResource: v, withExtension: "caf") != nil) ? v + ".caf" : "a8.caf"
+            let adhanSound = adhanFile()
             let pre = num(a["pre"])
             for e in l where e.count == 2 {
                 let ms = num(e[0])
@@ -134,13 +149,18 @@ final class Notifier {
         }
     }
 
-    func test(adhan: Bool) {
+    func test(adhan: Bool, kind: String = "") {
         guard allowed else { ask(); return }
         let c = UNMutableNotificationContent()
-        c.title = adhan ? "تجربة الأذان" : "أفق"
-        c.body = adhan ? "كده الأذان هيجيلك وقت الصلاة" : "تجربة التنبيه"
-        let v = (obj("adhan")["v"] as? String) ?? "a8"
-        c.sound = adhan ? sound((v.range(of: "^a[1-9]$", options: .regularExpression) != nil && Bundle.main.url(forResource: v, withExtension: "caf") != nil) ? v + ".caf" : "a8.caf") : sound(toneFile())
+        if adhan {
+            c.title = "تجربة الأذان"; c.body = "كده الأذان هيجيلك وقت الصلاة"; c.sound = sound(adhanFile())
+        } else if kind == "s" {
+            c.title = "صلّ على النبي ﷺ"; c.body = "اللهم صلّ وسلّم على نبينا محمد"; c.sound = sound(voiceFile("s"))
+        } else if kind == "i" {
+            c.title = "استغفر الله"; c.body = "أستغفر الله العظيم وأتوب إليه"; c.sound = sound(voiceFile("i"))
+        } else {
+            c.title = "أفق"; c.body = "تجربة التنبيه"; c.sound = sound(toneFile())
+        }
         let t = UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false)
         center.add(UNNotificationRequest(identifier: "ofoq-test", content: c, trigger: t), withCompletionHandler: nil)
     }

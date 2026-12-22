@@ -19,7 +19,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         setReminders:function(j){P({m:'rem',v:String(j)});},
         setAdhan:function(j){P({m:'adhan',v:String(j)});},
         setAdhanFile:function(){}, setVoice:function(){},
-        testAdhan:function(){P({m:'test',a:1});}, test:function(k){P({m:'test',a:0});},
+        testAdhan:function(){P({m:'test',a:1});}, test:function(k){P({m:'test',a:0,k:String(k)});},
         setFriday:function(s){}, setDone:function(d,m){}, takeMarks:function(d){return '';},
         share:function(t){P({m:'share',v:String(t)});},
         openUrl:function(u){P({m:'url',v:String(u)});},
@@ -91,13 +91,13 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
     @objc private func foreground() {
         Notifier.shared.refreshStatus {
-            self.web.evaluateJavaScript("window.__ofoqAllowed=\(Notifier.shared.allowed);if(window.ofoqAdhan)ofoqAdhan();")
+            self.web.evaluateJavaScript("window.__ofoqAllowed=\(Notifier.shared.allowed);window.__ofoqSound=\(Notifier.shared.soundOn);if(window.ofoqAdhan)ofoqAdhan();")
             Notifier.shared.reschedule()
         }
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        webView.evaluateJavaScript("window.__ofoqAllowed=\(Notifier.shared.allowed);")
+        webView.evaluateJavaScript("window.__ofoqAllowed=\(Notifier.shared.allowed);window.__ofoqSound=\(Notifier.shared.soundOn);")
     }
 
     func userContentController(_ uc: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -109,7 +109,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         case "tone": Notifier.shared.setTone(v)
         case "rem": Notifier.shared.save(key: "rem", json: v)
         case "adhan": Notifier.shared.save(key: "adhan", json: v)
-        case "test": Notifier.shared.test(adhan: (b["a"] as? Int ?? 0) == 1)
+        case "test": Notifier.shared.test(adhan: (b["a"] as? Int ?? 0) == 1, kind: b["k"] as? String ?? "")
         case "share":
             let a = UIActivityViewController(activityItems: [v], applicationActivities: nil)
             a.popoverPresentationController?.sourceView = view
