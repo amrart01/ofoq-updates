@@ -14,5 +14,5 @@ jobs:
         run: |
           cp taf.json /dev/null; cd t; npm init -y >/dev/null; npm i playwright@1.63.0 >/dev/null; npx playwright install --with-deps webkit >/dev/null 2>&1
           (cd .. && python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
-          mkdir r; node fps.js > r/report.txt 2>&1 || true
+          mkdir r; node fps.js base,noNudge,noMover,noRing,noGlow,noSway,noBar,noStrand,noDraw,base > r/report.txt 2>&1 || true
           cd r; git init -q -b sebha-result; git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm r; git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" sebha-result
