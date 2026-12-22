@@ -65,3 +65,20 @@ targets:
         CURRENT_PROJECT_VERSION: "76"
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
+  OfoqUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Ofoq
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.ofoq.adhkar.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+schemes:
+  Ofoq:
+    build:
+      targets: { Ofoq: all, OfoqUITests: [test] }
+    test:
+      targets: [OfoqUITests]

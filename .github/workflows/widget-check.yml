@@ -1,0 +1,32 @@
+name: Widget check (simulator)
+on:
+  push:
+    branches: [widget-check]
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 30
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare
+        run: |
+          mkdir -p ios/Web/snd ios/Ofoq/Sounds out; cp index.html ios/Web/; cp snd/*.mp3 ios/Web/snd/
+          curl -fsSL -o /tmp/x.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+          unzip -q /tmp/x.zip -d /tmp/xg; cd ios && /tmp/xg/xcodegen/bin/xcodegen generate
+      - name: Run
+        run: |
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[(k,x['udid'],x['name']) for k in d if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')];L.sort();print(L[-1][1]);print(L[-1],file=sys.stderr)" 2>out/device.txt)
+          xcrun simctl boot $U || true; xcrun simctl bootstatus $U -b
+          (n=0; while [ $n -lt 200 ]; do xcrun simctl io $U screenshot out/s$(printf %03d $n).png >/dev/null 2>&1; n=$((n+1)); sleep 4; done) & P=$!
+          cd ios; set +e
+          xcodebuild test -project Ofoq.xcodeproj -scheme Ofoq -destination "id=$U" -derivedDataPath b CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- > ../out/test.txt 2>&1; echo "exit $?" >> ../out/test.txt
+          kill $P; cd ..
+          xcrun simctl spawn $U log show --last 6m --style compact --predicate 'process == "chronod" OR process == "OfoqWidget"' 2>/dev/null | grep -i ofoq | head -150 > out/chronod.txt
+          tail -400 out/test.txt > out/t.txt; rm out/test.txt
+          cd out; for f in s*.png; do sips -Z 700 $f >/dev/null; done; ls s*.png | head -n -0 >/dev/null
+      - name: Save
+        if: always()
+        run: |
+          mkdir /tmp/r; cp -R out /tmp/r/; cd /tmp/r; git init -q -b widget-result; git config user.name ci; git config user.email ci@users.noreply.github.com
+          git add -A; git commit -qm result; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" widget-result
