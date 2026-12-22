@@ -23,8 +23,9 @@ jobs:
           ls ios/Ofoq/Sounds
       - name: Generate Xcode project
         run: |
-          brew install xcodegen
-          cd ios && xcodegen generate
+          curl -fsSL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+          unzip -q /tmp/xcodegen.zip -d /tmp/xg
+          cd ios && /tmp/xg/xcodegen/bin/xcodegen generate
       - name: Build
         run: |
           cd ios
