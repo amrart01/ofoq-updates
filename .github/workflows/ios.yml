@@ -9,10 +9,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: ['base,noNudge,n126', 'base,noMover,noRing', 'base,noGlow,noSway', 'base,noStrand,noDraw', 'base,noBar,n126noRing']
+        v: ['base,n126', 'n126,base', 'full']
     steps:
       - uses: actions/checkout@v4
       - run: |
           cd t; npm init -y >/dev/null; npm i playwright@1.63.0 >/dev/null; npx playwright install --with-deps webkit >/dev/null 2>&1
           (cd .. && python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
-          timeout 70 node fps.js "${{ matrix.v }}" 2>&1 | sed 's/^/RES /' || true
+          cp v126.html ../index.html; if [ ${{ matrix.v }} = full ]; then timeout 110 node full.js webkit http://localhost:8765/ /tmp/x light ios-native; else timeout 70 node fps.js ${{ matrix.v }}; fi 2>\&1 | sed 's/^/RES /' || true
