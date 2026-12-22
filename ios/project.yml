@@ -56,6 +56,8 @@ targets:
         CFBundleDisplayName: أفق
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleShortVersionString: $(MARKETING_VERSION)
+        NSWidgetWantsLocation: true
+        NSLocationWhenInUseUsageDescription: لحساب مواقيت الصلاة حسب مكانك
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

@@ -1,8 +1,8 @@
 import Foundation
 
-/// حساب المواقيت جوه الويدجت (طريقة الهيئة المصرية) لما بيانات التطبيق مش متاحة.
+/// حساب المواقيت جوه الويدجت لما بيانات التطبيق مش متاحة.
 enum PrayerMath {
-    static func day(_ date: Date, lat: Double, lon: Double) -> [(String, Date)] {
+    static func day(_ date: Date, lat: Double, lon: Double, m: String = "E") -> [(String, Date)] {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "UTC")!
         let start = cal.startOfDay(for: date)
@@ -25,9 +25,11 @@ enum PrayerMath {
             return acos(min(1, max(-1, c))) / r / 15
         }
         let asr = atan(1 / (1 + tan(abs(f - dec))))
+        let k = City.methods[m] ?? (18, 17, nil)
+        let mg = noon + arc(-0.833 * r)
         let h: [(String, Double)] = [
-            ("f", noon - arc(-19.5 * r)), ("d", noon), ("a", noon + arc(asr)),
-            ("m", noon + arc(-0.833 * r)), ("i", noon + arc(-17.5 * r))
+            ("f", noon - arc(-k.0 * r)), ("d", noon), ("a", noon + arc(asr)),
+            ("m", mg), ("i", k.2.map { mg + $0 / 60 } ?? noon + arc(-k.1 * r))
         ]
         return h.map { ($0.0, start.addingTimeInterval(($0.1 * 60).rounded() * 60)) }
     }
