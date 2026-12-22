@@ -1,0 +1,8 @@
+r/W.swift:615:64: warning: unnecessary check for 'iOS'; enclosing scope ensures guard will always be true
+613 | struct OfoqWidgets {
+614 |     static func main() {
+615 |         if #available(iOS 17.0, *) { Bundle17.main() } else if #available(iOS 16.0, *) { Bundle16.main() } else { Bundle15.main() }
+    |         |                                                      `- warning: unnecessary check for 'iOS'; enclosing scope ensures guard will always be true
+    |         `- note: enclosing scope here
+616 |     }
+617 | }

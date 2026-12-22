@@ -1,0 +1,7 @@
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+Lina-Medium true
+Lina-SemiBold true
+qibla 135
+qibla 135
+small مدينة السادات 50 m 2026-12-22 15:02:00 +0000 today 5 entries 54
+medium مدينة السادات 50 m 2026-12-22 15:02:00 +0000 today 5 entries 54
