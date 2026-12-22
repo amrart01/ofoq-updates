@@ -120,12 +120,15 @@ final class Notifier {
             let names = ["f": "الفجر", "d": "الظهر", "a": "العصر", "m": "المغرب", "i": "العشاء"]
             let adhanSound = adhanFile()
             let pre = num(a["pre"])
-            for e in l where e.count == 2 {
+            for e in l where e.count >= 2 {
                 let ms = num(e[0])
                 guard let key = e[1] as? String else { continue }
                 let at = Date(timeIntervalSince1970: ms / 1000)
                 if at <= now { continue }
-                if key.hasPrefix("p"), let nm = names[String(key.dropFirst())] {
+                if e.count >= 4, let title = e[2] as? String, let body = e[3] as? String, !title.isEmpty {
+                    // نص جاهز من التطبيق، زي تنبيه الشروق
+                    items.append(Item(at: at, title: title, body: body, sound: tone))
+                } else if key.hasPrefix("p"), let nm = names[String(key.dropFirst())] {
                     items.append(Item(at: at, title: "أذان \(nm) بعد \(Int(pre)) دقيقة", body: "جهّز نفسك للصلاة، حسب توقيت \(city)", sound: tone))
                 } else if let nm = names[key] {
                     items.append(Item(at: at, title: "حان الآن موعد أذان \(nm)", body: "حسب توقيت \(city)", sound: adhanSound))

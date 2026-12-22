@@ -27,7 +27,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         setTimes:function(j){P({m:'times',v:String(j)});},
         checkUpdate:function(u){P({m:'chk',v:String(u)});},
         applyUpdate:function(u){P({m:'app',v:String(u)});},
-        nativeCode:function(){return 99;}
+        nativeCode:function(){return 99;}, notes:function(){return 1;}
       };
       navigator.vibrate=function(p){P({m:'haptic',v:(Array.isArray(p)&&p.length>1)?'p':'l'});return true;};
       var geo={
