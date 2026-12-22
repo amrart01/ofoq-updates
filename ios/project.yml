@@ -57,6 +57,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         NSWidgetWantsLocation: true
+        UIAppFonts: [Lina-Medium.ttf, Lina-SemiBold.ttf]
         NSLocationWhenInUseUsageDescription: لحساب مواقيت الصلاة حسب مكانك
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension

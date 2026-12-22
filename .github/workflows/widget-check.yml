@@ -18,7 +18,7 @@ jobs:
           printf 'func previewEntry(_ id: String?) -> PEntry { entry(id) }\nfunc previewCount(_ id: String?) -> Int { makeTimeline(id).entries.count }\n' >> r/W.swift
           xcrun -sdk iphonesimulator swiftc -target x86_64-apple-ios17.0-simulator r/W.swift ios/Widget/PrayerMath.swift ios/Widget/Cities.swift ios/Shared/AppGroup.swift ci/main.swift -o r/render > out/swiftc.txt 2>&1 || true
           xcrun simctl bootstatus $U -b > /dev/null
-          xcrun simctl spawn $U $PWD/r/render $O > out/render.txt 2>&1 || true
+          xcrun simctl spawn $U $PWD/r/render $O $PWD/ios/Widget/Fonts > out/render.txt 2>&1 || true
           mkdir -p ios/Web/snd ios/Ofoq/Sounds; cp index.html ios/Web/; cp snd/*.mp3 ios/Web/snd/
           curl -fsSL -o /tmp/x.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip; unzip -q /tmp/x.zip -d /tmp/xg
           (cd ios && /tmp/xg/xcodegen/bin/xcodegen generate && xcodebuild build -project Ofoq.xcodeproj -target Ofoq -sdk iphonesimulator -arch x86_64 -configuration Debug SYMROOT=$PWD/b CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- > /tmp/build.txt 2>&1) || true
