@@ -10,6 +10,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     private let loc = CLLocationManager()
     private let motion = CMMotionManager()
     private var pointing = false
+    private var heading: CLHeading?
     /// الصفحة اللي الويدجت طلبت تفتحها قبل ما التطبيق يخلص تحميل
     private var pending: String?
     private var ready = false
@@ -184,7 +185,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         guard on else {
             pointing = false
             loc.stopUpdatingHeading()
-            motion.stopAccelerometerUpdates()
+            motion.stopDeviceMotionUpdates()
             return
         }
         guard CLLocationManager.headingAvailable() else {
@@ -192,18 +193,32 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             return
         }
         pointing = true
-        motion.accelerometerUpdateInterval = 0.2
-        if motion.isAccelerometerAvailable { motion.startAccelerometerUpdates() }
+        heading = nil
         loc.startUpdatingHeading()
+        guard motion.isDeviceMotionAvailable else { return }
+        // حساس الدوران من غير مغناطيس: الصفحة بتكشف بيه غلط البوصلة وبتثبّت عليه الاتجاه بعد الضبط
+        motion.deviceMotionUpdateInterval = 1.0 / 30
+        motion.startDeviceMotionUpdates(using: .xArbitraryZVertical, to: .main) { [weak self] d, _ in
+            if let self = self, let d = d { self.sendHeading(d) }
+        }
     }
     func locationManager(_ manager: CLLocationManager, didUpdateHeading h: CLHeading) {
         guard pointing else { return }
-        var tilt = 0.0
-        if let a = motion.accelerometerData?.acceleration {
-            let g = max(0.01, (a.x * a.x + a.y * a.y + a.z * a.z).squareRoot())
-            tilt = acos(min(1, max(-1, -a.z / g))) * 180 / .pi
+        heading = h
+        if !motion.isDeviceMotionActive { sendHeading(nil) }
+    }
+    private func sendHeading(_ d: CMDeviceMotion?) {
+        guard pointing, let h = heading else { return }
+        var o = "h:\(h.magneticHeading),a:\(h.headingAccuracy)"
+        let f = (h.x * h.x + h.y * h.y + h.z * h.z).squareRoot()
+        if f > 1 { o += ",f:\(f)" }
+        if let d = d {
+            let g = d.gravity
+            // yaw بيزيد عكس عقارب الساعة، والاتجاه بيزيد معاها
+            o += ",g:\(-d.attitude.yaw * 180 / .pi),z:\(acos(min(1, max(-1, -g.z))) * 180 / .pi)"
+            if f > 1 { o += ",i:\(asin(min(1, max(-1, (h.x * g.x + h.y * g.y + h.z * g.z) / f))) * 180 / .pi)" }
         }
-        web.evaluateJavaScript("window.ofoqHead&&ofoqHead({h:\(h.magneticHeading),a:\(h.headingAccuracy),z:\(tilt)})")
+        web.evaluateJavaScript("window.ofoqHead&&ofoqHead({\(o)})")
     }
     func locationManagerShouldDisplayHeadingCalibration(_ manager: CLLocationManager) -> Bool { pointing }
 
