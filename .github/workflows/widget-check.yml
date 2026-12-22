@@ -5,26 +5,30 @@ on:
 jobs:
   check:
     runs-on: macos-15-intel
-    timeout-minutes: 30
+    timeout-minutes: 18
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare
-        run: |
-          mkdir -p ios/Web/snd ios/Ofoq/Sounds out; cp index.html ios/Web/; cp snd/*.mp3 ios/Web/snd/
-          curl -fsSL -o /tmp/x.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
-          unzip -q /tmp/x.zip -d /tmp/xg; cd ios && /tmp/xg/xcodegen/bin/xcodegen generate
       - name: Run
         run: |
-          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[(k,x['udid'],x['name']) for k in d if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')];L.sort();print(L[-1][1]);print(L[-1],file=sys.stderr)" 2>out/device.txt)
-          xcrun simctl boot $U || true; xcrun simctl bootstatus $U -b
-          (n=0; while [ $n -lt 200 ]; do xcrun simctl io $U screenshot out/s$(printf %03d $n).png >/dev/null 2>&1; n=$((n+1)); sleep 4; done) & P=$!
-          cd ios; set +e
-          xcodebuild test -project Ofoq.xcodeproj -scheme Ofoq -destination "id=$U" -derivedDataPath b CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- > ../out/test.txt 2>&1; echo "exit $?" >> ../out/test.txt
-          kill $P; cd ..
-          xcrun simctl spawn $U log show --last 6m --style compact --predicate 'process == "chronod" OR process == "OfoqWidget"' 2>/dev/null | grep -i ofoq | head -150 > out/chronod.txt
-          tail -400 out/test.txt > out/t.txt; rm out/test.txt
-          cd out; for f in s*.png; do sips -Z 700 $f >/dev/null; done; ls s*.png | head -n -0 >/dev/null
+          mkdir -p out r; O=$PWD/out
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=sorted((k,x['name'],x['udid']) for k in d if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone'));print(L[-1][2])")
+          xcrun simctl boot $U || true
+          sed -e 's/^@main$//' -e 's/^    @Environment(\\.widgetFamily) var family$/    var forced: WidgetFamily = .systemSmall; var family: WidgetFamily { forced }/' -e 's/^    let e: PEntry$/    let e: PEntry; init(e: PEntry, forced: WidgetFamily = .systemSmall) { self.e = e; self.forced = forced }/' ios/Widget/OfoqWidget.swift > r/W.swift
+          printf 'func previewEntry(_ id: String?) -> PEntry { entry(id) }\nfunc previewCount(_ id: String?) -> Int { makeTimeline(id).entries.count }\n' >> r/W.swift
+          xcrun -sdk iphonesimulator swiftc -target x86_64-apple-ios17.0-simulator r/W.swift ios/Widget/PrayerMath.swift ios/Widget/Cities.swift ios/Shared/AppGroup.swift ci/main.swift -o r/render > out/swiftc.txt 2>&1 || true
+          xcrun simctl bootstatus $U -b > /dev/null
+          xcrun simctl spawn $U $PWD/r/render $O > out/render.txt 2>&1 || true
+          mkdir -p ios/Web/snd ios/Ofoq/Sounds; cp index.html ios/Web/; cp snd/*.mp3 ios/Web/snd/
+          curl -fsSL -o /tmp/x.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip; unzip -q /tmp/x.zip -d /tmp/xg
+          (cd ios && /tmp/xg/xcodegen/bin/xcodegen generate && xcodebuild build -project Ofoq.xcodeproj -target Ofoq -sdk iphonesimulator -arch x86_64 -configuration Debug SYMROOT=$PWD/b CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- > ../out/build.txt 2>&1) || true
+          xcrun simctl install $U ios/b/Debug-iphonesimulator/Ofoq.app > out/install.txt 2>&1 || true
+          xcrun simctl launch $U app.ofoq.adhkar >> out/install.txt 2>&1 || true
+          sleep 45
+          xcrun simctl spawn $U pluginkit -m -v -p com.apple.widgetkit-extension 2>&1 | grep -i ofoq > out/pluginkit.txt || true
+          xcrun simctl io $U screenshot out/app.png || true
+          xcrun simctl spawn $U log show --last 3m --style compact --predicate 'eventMessage CONTAINS[c] "ofoq"' 2>/dev/null | grep -iE "chronod|OfoqWidget|widget" | cut -c1-400 | head -150 > out/chronod.txt || true
+          tail -60 out/build.txt > out/b.txt; rm out/build.txt
       - name: Save
         if: always()
         run: |
