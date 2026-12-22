@@ -162,6 +162,7 @@ private func lina(_ size: CGFloat, _ bold: Bool = false) -> Font { .custom(bold 
 
 /// سماء الليل ونور هادي طالع من ناحية الأفق
 struct Sky: View {
+    private let glow = Color(red: 1, green: 0.745, blue: 0.47)
     var body: some View {
         ZStack {
             LinearGradient(stops: [
@@ -171,7 +172,7 @@ struct Sky: View {
                 .init(color: Color(red: 0.294, green: 0.247, blue: 0.298), location: 1)
             ], startPoint: .top, endPoint: .bottom)
             GeometryReader { g in
-                RadialGradient(colors: [Color(red: 1, green: 0.745, blue: 0.47).opacity(0.42), .clear], center: .init(x: 0.5, y: 1.08), startRadius: 0, endRadius: min(150, g.size.width * 0.5))
+                RadialGradient(stops: [.init(color: glow.opacity(0.4), location: 0), .init(color: glow.opacity(0.13), location: 0.5), .init(color: glow.opacity(0), location: 1)], center: .init(x: 0.5, y: 1.08), startRadius: 0, endRadius: 130)
             }
         }
     }
@@ -320,7 +321,7 @@ struct LockView: View {
     @ViewBuilder private var content: some View {
         if let n = e.next {
             if family == .accessoryInline {
-                Label("\(names[n.key] ?? "") \(hm(n.at, "h:mm a"))", systemImage: icons[n.key] ?? "clock")
+                Label(line(n, hm(n.at, "h:mm a")), systemImage: icons[n.key] ?? "clock")
             } else if family == .accessoryCircular {
                 circle(n)
             } else if two {
@@ -337,16 +338,25 @@ struct LockView: View {
         }
     }
 
+    /// نص عادي عشان ترتيب الكلام يفضل من اليمين للشمال
+    private func line(_ p: Prayer, _ word: String) -> String { (names[p.key] ?? "") + " " + word }
+
+    /// قد إيه عدّى من الوقت بين الصلاتين
+    private func gone(_ n: Prayer) -> CGFloat {
+        guard let a = e.last?.at else { return 0 }
+        return CGFloat(min(1, max(0.02, e.date.timeIntervalSince(a) / n.at.timeIntervalSince(a))))
+    }
+
     private func next(_ n: Prayer) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 5) {
                 Image(systemName: icons[n.key] ?? "clock").font(.system(size: 13, weight: .medium))
-                Text("\(names[n.key] ?? "") بعد").font(.system(size: 15, weight: .semibold))
+                Text(line(n, "بعد")).font(lina(15.5, true))
             }
             .widgetAccentable()
-            Text(n.at, style: .timer).font(.system(size: 25, weight: .semibold, design: .rounded).monospacedDigit())
+            Text(n.at, style: .timer).font(lina(26, true).monospacedDigit())
                 .multilineTextAlignment(.leading).lineLimit(1).minimumScaleFactor(0.7)
-            Text(hm(n.at, "h:mm a")).font(.system(size: 13, weight: .medium)).opacity(0.7)
+            Text(hm(n.at, "h:mm a")).font(lina(13)).opacity(0.7)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -354,9 +364,9 @@ struct LockView: View {
     private func row(_ p: Prayer, _ word: String) -> some View {
         HStack(spacing: 6) {
             Image(systemName: icons[p.key] ?? "clock").font(.system(size: 14, weight: .medium)).frame(width: 20)
-            Text("\(names[p.key] ?? "") \(word)").font(.system(size: 15, weight: .semibold)).lineLimit(1).fixedSize()
+            Text(line(p, word)).font(lina(15.5, true)).lineLimit(1).fixedSize()
             Spacer(minLength: 4)
-            Text(p.at, style: .timer).font(.system(size: 15, weight: .semibold, design: .rounded).monospacedDigit())
+            Text(p.at, style: .timer).font(lina(16, true).monospacedDigit())
                 .multilineTextAlignment(.trailing).lineLimit(1).minimumScaleFactor(0.7)
         }
     }
@@ -364,11 +374,12 @@ struct LockView: View {
     private func circle(_ n: Prayer) -> some View {
         ZStack {
             AccessoryWidgetBackground()
-            ProgressView(timerInterval: (e.last?.at ?? e.date)...n.at, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
-                .progressViewStyle(.circular).widgetAccentable()
+            Circle().stroke(Color.primary.opacity(0.22), lineWidth: 4).padding(3)
+            Circle().trim(from: 0, to: gone(n)).stroke(Color.primary, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                .rotationEffect(.degrees(-90)).padding(3).widgetAccentable()
             VStack(spacing: 0) {
-                Text(names[n.key] ?? "").font(.system(size: 12, weight: .semibold))
-                Text(hm(n.at, "h:mm")).font(.system(size: 15, weight: .bold, design: .rounded))
+                Text(names[n.key] ?? "").font(lina(12.5))
+                Text(hm(n.at, "h:mm")).font(lina(16, true))
             }
             .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 9)
         }
