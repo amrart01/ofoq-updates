@@ -1,54 +1,18 @@
-name: Build iOS (unsigned IPA)
+name: Sebha check
 on:
-  workflow_dispatch:
   push:
-    paths: ['ios/**', 'index.html', 'snd/**', '.github/workflows/ios.yml']
+    branches: [sebha-check]
 jobs:
-  build:
+  t:
     runs-on: macos-15-intel
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare web + sounds
-        run: |
-          cp index.html ios/Web/index.html
-          mkdir -p ios/Web/snd ios/Ofoq/Sounds
-          cp snd/*.mp3 ios/Web/snd/
-          cp ios/extra-snd/*.mp3 ios/Web/snd/
-          for f in snd/n*.mp3 snd/a8.mp3 snd/a9.mp3 snd/s*.mp3 snd/r*.mp3 ios/adhan-short/a*.mp3; do
-            b=$(basename "$f" .mp3)
-            afconvert -f caff -d ima4 "$f" "ios/Ofoq/Sounds/$b.caf" || echo "skip $b"
-          done
-          ls ios/Ofoq/Sounds
-      - name: Generate Xcode project
-        run: |
-          curl -fsSL -o /tmp/xcodegen.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
-          unzip -q /tmp/xcodegen.zip -d /tmp/xg
-          cd ios && /tmp/xg/xcodegen/bin/xcodegen generate
-      - name: Build
-        run: |
-          cd ios
-          CODE=$(python3 -c "import json;print(json.load(open('../version.json'))['code'])")
-          xcodebuild CURRENT_PROJECT_VERSION=$CODE -project Ofoq.xcodeproj -scheme Ofoq -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -60
-      - name: Embed entitlements (ad-hoc)
-        run: |
-          cd ios/build/Build/Products/Release-iphoneos
-          codesign -f -s - --entitlements "$GITHUB_WORKSPACE/ios/Widget/OfoqWidget.entitlements" Ofoq.app/PlugIns/OfoqWidget.appex
-          codesign -f -s - --entitlements "$GITHUB_WORKSPACE/ios/Ofoq/Ofoq.entitlements" Ofoq.app
-      - name: Package IPA
-        run: |
-          cd ios/build/Build/Products/Release-iphoneos
-          mkdir Payload && cp -R Ofoq.app Payload/
-          zip -qr "$GITHUB_WORKSPACE/Ofoq-unsigned.ipa" Payload
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Ofoq-unsigned-ipa
-          path: Ofoq-unsigned.ipa
-      - name: Release
-        if: github.ref == 'refs/heads/main'
-        env:
+      - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete ios-latest --yes --cleanup-tag || true
-          gh release create ios-latest Ofoq-unsigned.ipa --title "Ofoq iOS (unsigned)" --notes "نسخة آيفون غير موقّعة للتثبيت عبر AltStore / Sideloadly" --target main
+          cp taf.json /dev/null; cd t; npm init -y >/dev/null; npm i playwright@1.63.0 >/dev/null; npx playwright install webkit >/dev/null 2>&1
+          (cd .. && python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
+          mkdir r; (node full.js webkit http://localhost:8765/ r/l light ios-native; node full.js webkit http://localhost:8765/ r/d dark ios-native) > r/report.txt 2>&1 || true
+          cd r; git init -q -b sebha-result; git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm r; git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" sebha-result

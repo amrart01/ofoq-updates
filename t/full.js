@@ -1,0 +1,22 @@
+const pw=require('playwright');const E=process.argv[2]||'chromium',base=process.argv[3]||'http://localhost:8765/',out=process.argv[4]||'/tmp/f',cs=process.argv[5]||'light',cls=process.argv[6]||'ios-native';
+(async()=>{const b=await pw[E].launch(E==='chromium'?{args:['--autoplay-policy=user-gesture-required']}:{});const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,colorScheme:cs,hasTouch:true,...(E==='firefox'?{}:{isMobile:true})});const p=await c.newPage();const er={};p.on('pageerror',e=>er[e.message]=(er[e.message]||0)+1);
+await p.addInitScript(k=>{document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.add(k));const C=AudioNode.prototype.connect;window.__an=[];AudioNode.prototype.connect=function(d,...r){if(d===this.context.destination&&!(this.context instanceof OfflineAudioContext)){let a=this.context.__a;if(!a){a=this.context.__a=this.context.createAnalyser();a.fftSize=32768;C.call(a,d);__an.push(a)}return C.call(this,a)}return C.call(this,d,...r)};window.peak=()=>{let m=0;__an.slice(-1).forEach(a=>{const f=new Float32Array(a.fftSize);a.getFloatTimeDomainData(f);f.forEach(x=>m=Math.max(m,Math.abs(x)))});return +m.toFixed(3)}},cls);
+await p.goto(base+'index.html');await p.waitForTimeout(1500);await p.evaluate(()=>ofoqGo('Sebha'));await p.waitForTimeout(1200);
+const st=()=>p.evaluate(()=>{const s=live.Sebha.app.state;return live.Sebha.el.querySelector('.sb-n b').textContent+' '+s.ns.join()+' p'+s.p+' t'+s.total+' g'+s.goal});
+const tap=(x=195,y=420)=>p.touchscreen.tap(x,y);const btn=l=>p.locator('#app [aria-label="'+l+'"]:visible').first().tap();
+const L=(...a)=>console.log(E,cs,...a);
+await tap();await p.waitForTimeout(150);L('silent tap',await st(),'peak',await p.evaluate(()=>peak()));
+await btn('صوت الخرز');await p.waitForTimeout(500);L('sound on, state',await p.evaluate(()=>live.Sebha.app.ac&&live.Sebha.app.ac.state),'peak',await p.evaluate(()=>peak()));
+await p.waitForTimeout(900);await tap();await p.waitForTimeout(200);L('tap peak',await p.evaluate(()=>peak()),'baked',await p.evaluate(()=>Object.keys(live.Sebha.app.clips||{}).join()));
+await p.evaluate(()=>{window.fr=[];let l=0;const k=t=>{if(l)fr.push(t-l);l=t;requestAnimationFrame(k)};requestAnimationFrame(k)});
+for(let i=0;i<31;i++){await tap();await p.waitForTimeout(70)}await p.waitForTimeout(400);L('33',await st());
+const f=await p.evaluate(()=>{const a=fr.slice().sort((x,y)=>x-y);return [a.length,a[a.length>>1],a[a.length*.95|0],a[a.length-1]].map(x=>Math.round(x*10)/10)});L('frames n/median/p95/max',f.join(' '));
+await p.waitForTimeout(1500);L('hop',await st());await p.screenshot({path:out+'1.png'});
+await btn('الذكر التالي');await p.waitForTimeout(700);await btn('الذكر السابق');await p.waitForTimeout(700);L('nav',await st());
+await tap();await tap();await p.waitForTimeout(400);await btn('تراجع عن آخر عدة');await p.waitForTimeout(500);L('undo',await st());await btn('ابدأ من جديد');await p.waitForTimeout(500);L('reset',await st());
+await p.locator('.sb-g button:visible',{hasText:'١٠٠'}).tap();for(let i=0;i<100;i++){await p.evaluate(()=>live.Sebha.el.querySelector('.sb-tap').click());await p.waitForTimeout(8)}L('100',await st());await p.waitForTimeout(1900);
+await p.locator('.sb-g button:visible',{hasText:'مفتوح'}).tap();for(let i=0;i<40;i++)await p.evaluate(()=>live.Sebha.el.querySelector('.sb-tap').click());await p.waitForTimeout(900);L('open',await st());
+await p.locator('.sb-g button:visible',{hasText:'٣٣'}).tap();for(let q=0;q<5;q++){for(let i=0;i<33;i++)await p.evaluate(()=>live.Sebha.el.querySelector('.sb-tap').click());await p.waitForTimeout(1900)}L('all five',await st());await p.screenshot({path:out+'2.png'});await p.reload();await p.waitForTimeout(1500);await p.evaluate(()=>ofoqGo('Sebha'));await p.waitForTimeout(900);L('reopen',await st());await tap();await p.waitForTimeout(500);L('restart',await st());
+await btn('اختار سبحتك');await p.waitForTimeout(2200);const n=await p.locator('.sb-k button').count();for(let i=0;i<n;i++){await p.evaluate(i=>document.querySelectorAll('.sb-k button')[i].click(),i);await p.waitForTimeout(30)}await p.screenshot({path:out+'3.png'});await p.locator('.sb-ok button').tap();await p.waitForTimeout(1200);L('kind',await p.evaluate(()=>live.Sebha.app.state.picks.join()));
+for(let i=0;i<9;i++){await tap();await p.waitForTimeout(40)}await p.waitForTimeout(900);await p.screenshot({path:out+'4.png'});
+L('ERRORS',JSON.stringify(er));await b.close()})().catch(e=>{console.log(E,'FAIL',e.message.slice(0,400));process.exit(1)})
