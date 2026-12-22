@@ -477,11 +477,12 @@ struct LockView: View {
             } else if family == .accessoryCircular {
                 circle(n)
             } else if two {
-                VStack(spacing: 7) {
+                // العدّاد جنب الاسم على طول، والصفين على نفس العمود
+                Grid(alignment: .leading, horizontalSpacing: 9, verticalSpacing: 7) {
                     if let l = e.last { row(l, "منذ").opacity(0.75) }
                     row(n, "بعد")
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             } else {
                 next(n)
             }
@@ -514,12 +515,13 @@ struct LockView: View {
     }
 
     private func row(_ p: Prayer, _ word: String) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: icons[p.key] ?? "clock").font(.system(size: 14, weight: .medium)).frame(width: 20)
-            Text(line(p, word)).font(lina(15.5, true)).lineLimit(1).fixedSize()
-            Spacer(minLength: 4)
+        GridRow {
+            HStack(spacing: 6) {
+                Image(systemName: icons[p.key] ?? "clock").font(.system(size: 14, weight: .medium)).frame(width: 20)
+                Text(line(p, word)).font(lina(15.5, true)).lineLimit(1).fixedSize()
+            }
             Text(p.at, style: .timer).font(lina(16, true).monospacedDigit())
-                .multilineTextAlignment(.trailing).lineLimit(1).minimumScaleFactor(0.7)
+                .multilineTextAlignment(.leading).lineLimit(1).minimumScaleFactor(0.7)
         }
     }
 
