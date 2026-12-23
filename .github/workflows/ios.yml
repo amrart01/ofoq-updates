@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [pf, full, as]
+        v: [as2, as]
     steps:
       - uses: actions/checkout@v4
       - run: |
