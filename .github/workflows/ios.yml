@@ -5,17 +5,17 @@ on:
 jobs:
   t:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 7
     permissions:
       contents: write
     strategy:
       fail-fast: false
       matrix:
-        v: [pf]
+        v: [pf, full, as]
     steps:
       - uses: actions/checkout@v4
       - run: |
           cd t; npm init -y >/dev/null; npm i playwright@1.63.0 >/dev/null; npx playwright install --with-deps webkit >/dev/null 2>&1
           (cd .. && python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
-          npm i pngjs >/dev/null; cp v128.html ../index.html; case ${{ matrix.v }} in burst) A='webkit http://localhost:8765/t/ v127.html v128.html';; full) A='webkit http://localhost:8765/ /tmp/x light ios-native';; esac; timeout 110 node ${{ matrix.v }}.js $A 2>\&1 | sed 's/^/RES /' || true
+          npm i pngjs >/dev/null; cp v129.html ../index.html; case ${{ matrix.v }} in burst) A='webkit http://localhost:8765/t/ v127.html v128.html';; full) A='webkit http://localhost:8765/ /tmp/x light ios-native';; as) A='webkit http://localhost:8765/index.html /tmp/as';; esac; timeout 170 node ${{ matrix.v }}.js $A 2>\&1 | sed 's/^/RES /' || true
           mkdir r; cp b_*.png r/ || true; cd r; touch x; git init -q -b sebha-result; git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm r; git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" sebha-result
