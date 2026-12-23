@@ -164,7 +164,7 @@ final class Notifier {
         } else {
             c.title = "أفق"; c.body = "تجربة التنبيه"; c.sound = sound(toneFile())
         }
-        let t = UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false)
+        let t = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
         center.add(UNNotificationRequest(identifier: "ofoq-test", content: c, trigger: t), withCompletionHandler: nil)
     }
 

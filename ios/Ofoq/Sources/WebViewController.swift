@@ -35,6 +35,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         checkUpdate:function(u){P({m:'chk',v:String(u)});},
         applyUpdate:function(u){P({m:'app',v:String(u)});},
         compass:function(on){P({m:'cmp',v:on?'1':'0'});},
+        awake:function(on){P({m:'awake',v:on?'1':'0'});},
         nativeCode:function(){return 99;}, notes:function(){return 2;}
       };
       navigator.vibrate=function(p){P({m:'haptic',v:(Array.isArray(p)&&p.length>1)?'p':'l'});return true;};
@@ -163,6 +164,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         case "haptic":
             if v == "p" { UINotificationFeedbackGenerator().notificationOccurred(.success) }
             else { impact.impactOccurred() }
+        // الشاشة تفضل منوّرة وقت التمرير التلقائي
+        case "awake": UIApplication.shared.isIdleTimerDisabled = (v == "1")
         case "times":
             Notifier.shared.saveTimes(v)
         case "chk":
