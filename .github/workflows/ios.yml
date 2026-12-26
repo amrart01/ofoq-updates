@@ -11,12 +11,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [fn, rec, ref]
+        v: [rs]
     steps:
       - uses: actions/checkout@v4
       - run: |
           cd t; npm init -y >/dev/null; npm i playwright@1.63.0 >/dev/null; npx playwright install --with-deps webkit >/dev/null 2>&1
           (cd .. && python3 -m http.server 8765 >/dev/null 2>&1 &) ; sleep 2
           cp ../n.html ../index.html; timeout 200 node ${{ matrix.v }}.js ios wk 2>&1 | sed 's/^/RES /' || true
-          [ ${{ matrix.v }} = fn ] || exit 0
+          [ ${{ matrix.v }} = rs ] || exit 0
           mkdir r; cp b_*.png r/ || true; cd r; touch x; git init -q -b sebha-result; git add -A; git -c user.name=ci -c user.email=ci@localhost commit -qm r; git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" sebha-result
