@@ -71,7 +71,11 @@ final class Notifier {
         return (v.hasPrefix("a") && has(v) ? v : "a8") + ".caf"
     }
 
-    private struct Item { let at: Date; let title: String; let body: String; let sound: String? }
+    private struct Item { let at: Date; let title: String; let body: String; let sound: String?; var rest: String? = nil }
+
+    /// إشعار «لسه ما خلصتش» بيتشال أول ما ترجع للتطبيق
+    static let restId = "ofoq-rest"
+    func clearRest() { center.removeDeliveredNotifications(withIdentifiers: [Notifier.restId]) }
 
     func reschedule() {
         guard allowed else { return }
@@ -127,7 +131,7 @@ final class Notifier {
                 if at <= now { continue }
                 if e.count >= 4, let title = e[2] as? String, let body = e[3] as? String, !title.isEmpty {
                     // نص جاهز من التطبيق، زي تنبيه الشروق
-                    items.append(Item(at: at, title: title, body: body, sound: tone))
+                    items.append(Item(at: at, title: title, body: body, sound: tone, rest: key.hasPrefix("prs:") ? String(key.dropFirst(4)) : nil))
                 } else if key.hasPrefix("p"), let nm = names[String(key.dropFirst())] {
                     items.append(Item(at: at, title: "أذان \(nm) بعد \(Int(pre)) دقيقة", body: "جهّز نفسك للصلاة، حسب توقيت \(city)", sound: tone))
                 } else if let nm = names[key] {
@@ -146,9 +150,10 @@ final class Notifier {
             c.title = it.title
             c.body = it.body
             if let s = sound(it.sound) { c.sound = s }
+            if let k = it.rest { c.userInfo = ["open": "o:" + k] }
             let comps = cal.dateComponents([.year, .month, .day, .hour, .minute, .second], from: it.at)
             let trig = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
-            center.add(UNNotificationRequest(identifier: "ofoq-\(i)", content: c, trigger: trig), withCompletionHandler: nil)
+            center.add(UNNotificationRequest(identifier: it.rest == nil ? "ofoq-\(i)" : Notifier.restId, content: c, trigger: trig), withCompletionHandler: nil)
         }
     }
 

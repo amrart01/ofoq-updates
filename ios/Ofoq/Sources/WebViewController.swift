@@ -36,7 +36,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         applyUpdate:function(u){P({m:'app',v:String(u)});},
         compass:function(on){P({m:'cmp',v:on?'1':'0'});},
         awake:function(on){P({m:'awake',v:on?'1':'0'});},
-        nativeCode:function(){return 99;}, notes:function(){return 2;}
+        nativeCode:function(){return 100;}, notes:function(){return 2;}
       };
       navigator.vibrate=function(p){P({m:'haptic',v:(Array.isArray(p)&&p.length>1)?'p':'l'});return true;};
       var geo={
@@ -111,6 +111,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     override var preferredStatusBarStyle: UIStatusBarStyle { dayMode ? .darkContent : .lightContent }
 
     @objc private func foreground() {
+        Notifier.shared.clearRest()
         Notifier.shared.refreshStatus {
             self.web.evaluateJavaScript("window.__ofoqAllowed=\(Notifier.shared.allowed);window.__ofoqSound=\(Notifier.shared.soundOn);if(window.ofoqAdhan)ofoqAdhan();")
             Notifier.shared.reschedule()

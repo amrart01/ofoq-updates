@@ -25,4 +25,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         completionHandler([.banner, .list, .sound])
     }
+
+    // الضغط على إشعار «لسه ما خلصتش» بيفتح نفس الأذكار
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
+        if let p = response.notification.request.content.userInfo["open"] as? String, p.range(of: "^o:[a-z]$", options: .regularExpression) != nil {
+            (window?.rootViewController as? WebViewController)?.open(page: p)
+        }
+        completionHandler()
+    }
 }
