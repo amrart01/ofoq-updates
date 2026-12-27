@@ -2723,9 +2723,9 @@ say: n ? (n === 1 ? 'مدينة واحدة بتأذن دلوقتي' : n === 2 ? 
 return Component; })();
 
 PAGES.Settings = (() => {
-const WEB_CODE = window.OFOQ_WEB = 138, UPDATE_URL = 'https://raw.githubusercontent.com/amrart01/ofoq-updates/main/';
+const WEB_CODE = window.OFOQ_WEB = 139, UPDATE_URL = 'https://raw.githubusercontent.com/amrart01/ofoq-updates/main/';
 const NEWS = [
-{ v: 138, t: 'أفق ١٫٥٫٢', d: '٢٧ ديسمبر', items: ['التحديثات بتظهر أسرع لما ترجع للتطبيق، وتنزيلها بقى أضمن.'] },
+{ v: 139, t: 'أفق ١٫٥٫٢', d: '٢٧ ديسمبر', items: ['التحديثات بتظهر أسرع لما ترجع للتطبيق، وتنزيلها بقى أضمن.'] },
 { v: 137, t: 'أفق ١٫٥٫١', d: '٢٧ ديسمبر', items: ['علامة المصحف بتتشال لوحدها بعد نص دقيقة من رجوعك ليها.', 'لو ما علّمتش، المصحف بيكمّل معاك من آخر صفحة كنت بتقرأ فيها.'] },
 { v: 136, t: 'أفق ١٫٥', d: '٢٧ ديسمبر', items: ['رسالة ترحيب حسب الوقت، بتوصلك إشعار وبتلاقيها لما تفتح التطبيق.', 'لو عدّى يوم من غير أذكار ولا قرآن، بتوصلك آية تفكّرك.', 'يوم الجمعة: تذكير بسورة الكهف بعد كل صلاة لحد المغرب، ويقف لما تقرأها.'] },
 { v: 135, t: 'أفق ١٫٤', d: '٢٦ ديسمبر', items: ['كارت جديد للأذكار في السبحة، بيوريك وصلت لفين في كل ذكر.', '«تسبيح حر»: سبّح باللي على لسانك من غير ذكر محدد، وعدّه محفوظ لوحده.'] },
@@ -3761,11 +3761,11 @@ window.ofoqFile = (m) => document.documentElement.classList.contains('ios-native
       onNo: () => { X.set('upn', m.code); later(500); },
       onYes: (b) => { if (full) { N.openUrl(window.ofoqFile(m)); shut(); return; } lock = true; st = 'busy'; window.__upg = 1; b.y.disabled = b.n.disabled = true; b.p.textContent = t('بننزّل التحديث، ما تقفلش التطبيق…', 'Downloading, keep the app open…'); clearTimeout(upd.w); upd.w = setTimeout(() => fail(), 12e4); window.ofoqApply(m); } }); upd.busy = () => st === 'busy'; upd.idle = () => { st = ''; }; return true; };
   const fail = () => { lock = false; window.__upg = 0; if (!upd) return; clearTimeout(upd.w); upd.idle(); upd.y.disabled = upd.n.disabled = false; upd.y.textContent = t('جرّب تاني', 'Try again'); upd.p.textContent = t('التحديث ما نزلش، اتأكد من النت.', 'The update did not download. Check your connection.'); };
-  let tag = 0; window.ofoqApply = (m) => { tag = 1; N.applyUpdate(m && m.code ? URL0.replace(/main\/$/, 'v' + m.code + '/') : URL0); };
+  let tag = 0; window.ofoqApply = (m) => { const ref = m && /^[0-9a-f]{40}$/.test(m.ref || '') ? m.ref : ''; tag = ref ? 1 : 0; N.applyUpdate(ref ? URL0.replace(/main\/$/, ref + '/') : URL0); };
   window.ofoqUpd = (r) => { let o; try { o = typeof r === 'string' ? JSON.parse(r) : r; } catch (e) { o = null; } o = o || { ok: false };
     if (tag && o.type !== 'check') { tag = 0; if (!o.ok) { N.applyUpdate(URL0); return; } }
     if (window.ofoqUpdS) window.ofoqUpdS(r); if (upd && upd.busy()) { if (!o.ok) fail(); else if (o.type === 'apply') { clearTimeout(upd.w); upd.p.textContent = t('اتحدّث، والتطبيق بيفتح من جديد.', 'Updated. The app is restarting.'); setTimeout(() => { lock = false; window.__upg = 0; shut(); }, 9000); } return; } if (!o.ok && !upd) window.__upg = 0;
-    if (o.type === 'apply') return; if (o.ok && o.m && o.m.code) { const m = o.m; if (upd && !lock && (fresh() || {}).code !== m.code) shut(); X.set('upm', { code: m.code, name: m.name, native: m.native, ios: m.ios, ipa: m.ipa, apk: m.apk, notes: (m.notes || []).slice(0, 5) }); } if (pend) { pend = 0; run(); } };
+    if (o.type === 'apply') return; if (o.ok && o.m && o.m.code) { const m = o.m; if (upd && !lock && (fresh() || {}).code !== m.code) shut(); X.set('upm', { code: m.code, name: m.name, ref: m.ref, native: m.native, ios: m.ios, ipa: m.ipa, apk: m.apk, notes: (m.notes || []).slice(0, 5) }); } if (pend) { pend = 0; run(); } };
   const check = () => { if (!N || !N.checkUpdate) return; pend = 1; asked = Date.now(); setTimeout(() => { if (pend) { pend = 0; run(); } }, 2600); N.checkUpdate(URL0); };
   const offerRs = () => { const i = OFOQ_RS.last(); if (!i || OFOQ_RS.here(i.k) || X.cfg('rsx', '') === i.sig || !free()) return false; const bar = el('div', 'ofm-b'), f = el('i'), q = el('div', 'ofm-q'), read = i.n - i.left, ar = X.ar; q.dir = 'rtl'; q.append(el('span', '', i.text.replace(/[﴿﴾]|\s*[\u06DD\uFD3E\uFD3F]\s*[٠-٩]*|\s*[٠-٩]+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim())); f.style.width = Math.max(4, read / i.n * 100) + '%'; bar.append(f);
     card({ title: t('نكمّل ' + i.name + '؟', 'Continue ' + TR(i.name) + '?'), say: t((read === 0 ? 'لسه في أولها' : read === 1 ? 'قرأت ذكر واحد' : read === 2 ? 'قرأت ذكرين' : 'قرأت ' + ar(read)) + '، و' + OFOQ_RS.few(i.left) + '.', read + ' read, ' + i.left + ' left.'), icon: 'M5 17.5h14M8 17.5a4 4 0 0 1 8 0M12 10.5V7M6.6 12.6L4.8 10.8M17.4 12.6l1.8-1.8', body: [bar, q], yes: t('كمّل', 'Continue'), no: t('بعدين', 'Later'), onYes: () => { shut(); OFOQ_RS.go(i.k); }, onNo: () => X.set('rsx', i.sig) }); return true; };
