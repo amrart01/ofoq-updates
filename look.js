@@ -1,0 +1,3 @@
+const cp=require('child_process'),fs=require('fs'),sh=c=>{try{return cp.execSync(c,{stdio:['ignore','pipe','ignore'],timeout:25000}).toString()}catch(e){return ''}},w=m=>new Promise(r=>setTimeout(r,m)),P='app.ofoq.adhkar';
+(async()=>{fs.mkdirSync('out',{recursive:true});let n=0;const shot=t=>sh('adb exec-out screencap -p > out/'+(++n)+t+'.png');for(const t of ['first','again']){sh('adb shell am force-stop '+P);sh('adb shell am start -n '+P+'/.MainActivity');await w(1500);shot(t+'_a');await w(1500);shot(t+'_b');await w(18000);shot(t+'_end')}
+sh('adb root');await w(3000);console.log('RES prefs',sh('adb shell cat /data/data/'+P+'/shared_prefs/ofoq_look.xml').replace(/\n/g,' '));console.log('RES CRASH',sh('adb logcat -b crash -d').slice(0,600));process.exit(0)})()
