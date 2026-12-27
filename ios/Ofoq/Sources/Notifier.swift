@@ -71,7 +71,7 @@ final class Notifier {
         return (v.hasPrefix("a") && has(v) ? v : "a8") + ".caf"
     }
 
-    private struct Item { let at: Date; let title: String; let body: String; let sound: String?; var rest: String? = nil }
+    private struct Item { let at: Date; let title: String; let body: String; let sound: String?; var rest: String? = nil; var hello: String? = nil }
 
     /// إشعار «لسه ما خلصتش» بيتشال أول ما ترجع للتطبيق
     static let restId = "ofoq-rest"
@@ -131,7 +131,7 @@ final class Notifier {
                 if at <= now { continue }
                 if e.count >= 4, let title = e[2] as? String, let body = e[3] as? String, !title.isEmpty {
                     // نص جاهز من التطبيق، زي تنبيه الشروق
-                    items.append(Item(at: at, title: title, body: body, sound: tone, rest: key.hasPrefix("prs:") ? String(key.dropFirst(4)) : nil))
+                    items.append(Item(at: at, title: title, body: body, sound: tone, rest: key.hasPrefix("prs:") ? String(key.dropFirst(4)) : nil, hello: key.hasPrefix("pw:") ? String(key.dropFirst(3)) : nil))
                 } else if key.hasPrefix("p"), let nm = names[String(key.dropFirst())] {
                     items.append(Item(at: at, title: "أذان \(nm) بعد \(Int(pre)) دقيقة", body: "جهّز نفسك للصلاة، حسب توقيت \(city)", sound: tone))
                 } else if let nm = names[key] {
@@ -143,14 +143,17 @@ final class Notifier {
         // الأذان له حصة ثابتة عشان تذكيرات الصلاة على النبي ما تاكلش الـ٦٠ إشعار كلهم
         let adhanItems = items.filter { $0.sound != nil && $0.sound!.hasPrefix("a") }.sorted { $0.at < $1.at }
         let otherItems = items.filter { !($0.sound != nil && $0.sound!.hasPrefix("a")) }.sorted { $0.at < $1.at }
-        let pick = (Array(adhanItems.prefix(30)) + Array(otherItems.prefix(60 - min(30, adhanItems.count)))).sorted { $0.at < $1.at }
+        // ورسايل أفق ليها ١٢ مكان، عشان الجمعة والغياب يوصلوا حتى مع تذكيرات كل ساعة
+        let hello = Array(otherItems.filter { $0.hello != nil }.prefix(12))
+        let rest = otherItems.filter { $0.hello == nil }
+        let pick = (Array(adhanItems.prefix(30)) + hello + Array(rest.prefix(60 - min(30, adhanItems.count) - hello.count))).sorted { $0.at < $1.at }
         center.removeAllPendingNotificationRequests()
         for (i, it) in pick.enumerated() {
             let c = UNMutableNotificationContent()
             c.title = it.title
             c.body = it.body
             if let s = sound(it.sound) { c.sound = s }
-            if let k = it.rest { c.userInfo = ["open": "o:" + k] }
+            if let k = it.rest ?? it.hello { c.userInfo = ["open": "o:" + k] }
             let comps = cal.dateComponents([.year, .month, .day, .hour, .minute, .second], from: it.at)
             let trig = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
             center.add(UNNotificationRequest(identifier: it.rest == nil ? "ofoq-\(i)" : Notifier.restId, content: c, trigger: trig), withCompletionHandler: nil)
