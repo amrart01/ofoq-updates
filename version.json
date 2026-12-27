@@ -1,14 +1,20 @@
 {
- "code": 139,
- "name": "١٫٥٫٢",
+ "big": 136,
+ "bn": [
+  "رسالة ترحيب حسب الوقت، إشعار وجوه التطبيق.",
+  "لو عدّى يوم من غير أذكار ولا قرآن، بتوصلك آية تفكّرك.",
+  "يوم الجمعة: تذكير بسورة الكهف بعد كل صلاة لحد المغرب."
+ ],
+ "code": 140,
+ "name": "١٫٥٫٣",
  "native": 99,
  "notes": [
-  "التحديثات بتظهر أسرع لما ترجع للتطبيق، وتنزيلها بقى أضمن."
+  "التحديثات الصغيرة بتنزل لوحدها، والرسالة بتظهر للكبيرة بس."
  ],
  "files": [
   {
    "p": "index.html",
-   "h": "1a2f0b734e02ac52f401a3a92fc242df1377b4f1b14f53cbf446d66e5f62e22a"
+   "h": "27b7086b8a6d5744ffe3a3220e1b572b2c817ef1b3fd78d6a874c73b68a6b62d"
   },
   {
    "p": "snd/a8.mp3",
@@ -75,6 +81,5 @@
    "h": "a1a886192127d4527b28db5f614986a68df25a59a5c8755eee46163b6b8636c2"
   }
  ],
- "apk": "https://raw.githubusercontent.com/amrart01/ofoq-updates/main/Ofoq.apk",
- "ref": "1b9b73689648271e06fbc6cf3b4fc50901ea3a73"
+ "apk": "https://raw.githubusercontent.com/amrart01/ofoq-updates/main/Ofoq.apk"
 }
