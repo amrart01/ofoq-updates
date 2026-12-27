@@ -11,8 +11,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {api: 33, target: google_apis, arch: x86_64, mode: look, part: 0/1}
-          - {api: 29, target: default, arch: x86_64, mode: look, part: 0/1}
+          - {api: 31, target: default, arch: x86_64, mode: dragm, part: 0/1}
+          - {api: 29, target: default, arch: x86_64, mode: dragm, part: 0/1}
+          - {api: 24, target: google_apis, arch: x86, mode: shots, part: 0/1}
+          - {api: 35, target: google_apis, arch: x86_64, mode: shots, part: 0/1}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
