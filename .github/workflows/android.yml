@@ -11,6 +11,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - {api: 26, target: google_apis, arch: x86, mode: shots, part: 0/1}
+          - {api: 29, target: default, arch: x86_64, mode: shots, part: 0/1}
+          - {api: 29, target: google_apis, arch: x86_64, mode: shots, part: 0/1}
+          - {api: 30, target: google_apis, arch: x86_64, mode: shots, part: 0/1}
+          - {api: 31, target: default, arch: x86_64, mode: shots, part: 0/1}
+          - {api: 34, target: google_apis, arch: x86_64, mode: shots, part: 0/1}
+          - {api: 35, target: google_apis, arch: x86_64, mode: shots, part: 0/1}
           - {api: 31, target: default, arch: x86_64, mode: skia, part: 0/1}
           - {api: 34, target: google_apis, arch: x86_64, mode: skia, part: 0/1}
     steps:
@@ -34,5 +41,5 @@ jobs:
           script: bash run.sh ${{ matrix.mode }} ${{ matrix.part }}
       - if: always()
         run: |
-          B=shots-${{ matrix.api }}-${{ matrix.mode }}-$(echo ${{ matrix.part }} | cut -c1); sudo apt-get install -y -q webp >/dev/null 2>&1; mkdir s; for f in out/*.png; do cwebp -quiet -resize 360 0 $f -o s/$(basename $f .png).webp; done
+          B=shots-${{ matrix.api }}-${{ matrix.target }}-${{ matrix.mode }}-$(echo ${{ matrix.part }} | cut -c1); sudo apt-get install -y -q webp >/dev/null 2>&1; mkdir s; for f in out/*.png; do cwebp -quiet -resize 360 0 $f -o s/$(basename $f .png).webp; done
           cd s; git init -q; git config user.name ci; git config user.email ci@users.noreply.github.com; git add -A; git commit -qm shots; git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} HEAD:refs/heads/android-$B
