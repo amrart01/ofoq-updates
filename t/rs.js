@@ -7,7 +7,7 @@ if(os==='and')base.statusTop=()=>1;window.OfoqNative=new Proxy(base,{get:(o,k)=>
 let hid=false;Object.defineProperty(document,'hidden',{get:()=>hid,configurable:true});window.__h=v=>{hid=v;document.dispatchEvent(new Event('visibilitychange'))}},os);
 const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const W=t=>p.waitForTimeout(t),E=(f,a)=>p.evaluate(f,a),LS=(k,v)=>E(([k,v])=>localStorage.setItem('t.'+k,JSON.stringify(v)),[k,v]);
 const load=async(w=3900)=>{await E(()=>{window.__upg=1;sessionStorage.removeItem('ofoq.sys')}).catch(()=>{});await p.goto('about:blank');await p.goto(U);await W(w)};
-await p.goto(U);await W(1820);
+await p.goto(U);await W(1820);await E(()=>OFOQ_X.set('hi',{d:0,a:0,k:0}));
 await LS('off',await E(()=>{const d=new Date();d.setHours(18,30,0,0);return d.getTime()-Date.now()}));await load();
 ok('first open: no message',await E(()=>!document.querySelector('.ofm')));
 // تكملة
@@ -48,13 +48,13 @@ await zero(22);await E(()=>__h(true));const l2=await E(()=>OFOQ_RS.last());ok('f
 // وضع الذكر الواحد
 await E(()=>{OFOQ_X.set('rsf','');ofoqGo('Dhikr').open('n')});await W(900);await E(()=>{const a=live.Dhikr.app;a.put(0,0)});const d1=await E(()=>OFOQ_RS.last());ok('single mode core count',d1&&d1.k==='n'&&d1.via==='d'&&d1.left===4&&d1.n===5,d1);
 // تحديث
-await LS('m',{code:140,name:'١٫٣',native:99,notes:['ملاحظة أولى عن التحديث','ملاحظة تانية <b>'],apk:'https://x/Ofoq.apk'});await load();
+await LS('m',{code:940,big:940,name:'١٫٣',native:99,notes:['ملاحظة أولى عن التحديث','ملاحظة تانية <b>'],apk:'https://x/Ofoq.apk'});await load();
 ok('update first',await E(()=>/فيه تحديث جديد/.test(document.querySelector('.ofm')?.textContent||'')&&document.querySelectorAll('.ofm').length===1));await p.screenshot({path:D+'upd.png'});
 await E(()=>[...document.querySelectorAll('.ofm-a button')][1].click());await W(1300);ok('then continue card',await E(()=>/نكمّل/.test(document.querySelector('.ofm')?.textContent||'')));
 await load();ok('declined not asked again',await E(()=>!/تحديث جديد/.test(document.querySelector('.ofm')?.textContent||'')));
-await LS('m',{code:141,name:'١٫٤',native:99,notes:['x']});await load();ok('newer asks again',await E(()=>/تحديث جديد/.test(document.querySelector('.ofm')?.textContent||'')));
+await LS('m',{code:941,big:941,name:'١٫٤',native:99,notes:['x']});await load();ok('newer asks again',await E(()=>/تحديث جديد/.test(document.querySelector('.ofm')?.textContent||'')));
 await LS('apok',false);await E(()=>document.querySelector('.ofm-a button').click());await W(150);ok('busy locks',await E(()=>{ofoqBack();return !!document.querySelector('.ofm.in')&&document.querySelector('.ofm-a button').disabled}));await W(700);ok('failure offers retry',await E(()=>/جرّب تاني/.test(document.querySelector('.ofm').textContent)));
 await LS('apok',true);await E(()=>document.querySelector('.ofm-a button').click());await W(700);ok('applied',await E(()=>/اتحدّث/.test(document.querySelector('.ofm').textContent)&&__calls.filter(x=>x==='apply').length===2));
-await LS('m',{code:142,name:'٢',native:182,notes:['x'],apk:'https://x/Ofoq.apk'});await load();const bt=await E(()=>document.querySelector('.ofm-a button')?.textContent);ok('full or in-app by platform',os==='and'?/نزّل النسخة/.test(bt):/حدّث/.test(bt),bt);
+await LS('m',{code:942,name:'٢',native:182,notes:['x'],apk:'https://x/Ofoq.apk'});await load();const bt=await E(()=>document.querySelector('.ofm-a button')?.textContent);ok('full or in-app by platform',os==='and'?/نزّل النسخة/.test(bt):/حدّث/.test(bt),bt);
 await E(()=>[...document.querySelectorAll('.ofm-a button')][1].click());await W(400);await E(()=>document.querySelector('.ofm')&&__ofm());await W(500);await E(()=>ofoqGo('Settings').setState({}));await W(900);await E(()=>live.Settings.app.updGo());await W(700);ok('settings check still works',await E(()=>/avail|full/.test((live.Settings.app.state.u||{}).st)),await E(()=>live.Settings.app.state.u));
 ok('no page errors',!errs.length,errs);console.log('RES done bad='+bad);await b.close()})().catch(e=>{console.log('RES CRASH',e.message);process.exit(1)})
