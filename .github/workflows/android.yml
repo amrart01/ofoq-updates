@@ -11,13 +11,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {api: 31, target: default, arch: x86_64, mode: variants}
-          - {api: 31, target: default, arch: x86_64, mode: trace}
-          - {api: 34, target: google_apis, arch: x86_64, mode: trace}
+          - {api: 31, target: default, arch: x86_64, mode: probe2}
+          - {api: 34, target: google_apis, arch: x86_64, mode: probe2}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
+      - run: npm i --silent ws
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
