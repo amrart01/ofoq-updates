@@ -1,0 +1,21 @@
+const pw=require('playwright');const os=process.argv[2]||'ios',eng=process.argv[3]==='wk'?'webkit':'chromium',th=process.argv[4]||'light',wk=eng==='webkit';(async()=>{const b=await pw[eng].launch();const c=await b.newContext({viewport:{width:393,height:852},deviceScaleFactor:1.5,hasTouch:true,isMobile:true,colorScheme:th});
+let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'OK ':'XX ',n,v?'':JSON.stringify(x))};
+await c.addInitScript(([os])=>{window.__bmMs=+(localStorage.bmMs||4000);const D0=Date;window.__o=0;window.Date=class extends D0{constructor(...a){a.length?super(...a):super(D0.now()+__o)}static now(){return D0.now()+__o}};const n=()=>{};if(os==='and')window.OfoqNative=new Proxy({statusTop:()=>1,allowed:()=>true,takeMarks:()=>'',nativeCode:()=>99,notes:()=>2,widgetCount:()=>'0,0,0'},{get:(o,k)=>o[k]||n});let h=false;Object.defineProperty(document,'hidden',{get:()=>h,configurable:true});window.__h=v=>{h=v;document.dispatchEvent(new Event('visibilitychange'))};document.addEventListener('DOMContentLoaded',()=>{if(os==='ios')document.documentElement.classList.add('ios-native')})},[os]);
+const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));const W=t=>p.waitForTimeout(t),E=(f,a)=>p.evaluate(f,a);
+const load=async()=>{await p.goto('http://localhost:8765/index.html');await E(()=>{OFOQ_X.set('hi',{d:0,a:0,k:0});if(window.__ofm)__ofm()});await W(wk?6000:1500)},M=()=>E(()=>OFOQ_X.cfg('qbm',null)),nOn=()=>E(()=>live.Mushaf.app.tx.querySelectorAll('.on').length),hero=()=>E(()=>{const e=[...live.Mushaf.el.querySelectorAll('button')].find(x=>/كمّل/.test(x.textContent)&&x.offsetHeight<60);return [e&&e.textContent,live.Mushaf.el.innerText.match(/(علامتك|صفحتك الأخيرة مستنياك)[^]*?الختمة/)?.[0].replace(/\n+/g,' | ')]});
+await load();await E(()=>{const m=ofoqGo('Mushaf');m.coach=()=>{};m.jump(11,20)});await W(3500);await E(()=>live.Mushaf.app.tapMark(11,20));await W(6000);
+ok('new mark stays',!!(await M())&&await nOn()>0);
+await E(()=>__h(true));await E(()=>__h(false));await W(4800);ok('short glance away keeps',!!(await M()));
+await E(()=>live.Mushaf.app.close());await W(900);const h1=await hero();ok('hero mark',/العلامة/.test(h1[0]),h1);
+await E(()=>{const m=live.Mushaf.app;m.open(18,1)});await W(5600);ok('other sura keeps mark',!!(await M()));await E(()=>live.Mushaf.app.close());await W(600);
+await E(()=>[...live.Mushaf.el.querySelectorAll('button')].find(x=>/كمّل من العلامة/.test(x.textContent)).click());await W(1800);ok('back at mark, shown',await nOn()>0&&await E(()=>live.Mushaf.app.state.s)===11);await p.screenshot({path:'/tmp/an/bm_'+os+'0.png'});
+await E(()=>__h(true));await W(300);await E(()=>__h(false));await W(3000);ok('timer restarts after hide',!!(await M()));await W(1300);await p.screenshot({path:'/tmp/an/bm_'+os+'1.png'});await W(1300);
+ok('mark gone',!(await M())&&await nOn()===0&&await E(()=>!live.Mushaf.app.tx.querySelector('.bye')),[await M(),await nOn()]);
+await E(()=>{const r=live.Mushaf.app.rd;r.scrollTop+=2600});await W(1200);const pos=await E(()=>live.Mushaf.app.where(live.Mushaf.app.cur.s,live.Mushaf.app.cur.a));
+await E(()=>live.Mushaf.app.close());await load();await E(()=>ofoqGo('Mushaf'));await W(2500);const h2=await hero();console.log('INFO',pos,JSON.stringify(h2));ok('hero last page',h2[0]&&/كمّل من صفحة/.test(h2[0])&&h2[0].trim().endsWith(pos.split('صفحة ')[1]),[h2,pos]);await p.screenshot({path:'/tmp/an/bm_'+os+'2.png'});
+await E(()=>[...live.Mushaf.el.querySelectorAll('button')].find(x=>/كمّل من صفحة/.test(x.textContent)).click());await W(2000);const p2=await E(()=>live.Mushaf.app.where(live.Mushaf.app.cur.s,live.Mushaf.app.cur.a));ok('opens that page',p2===pos,[p2,pos]);
+// رجوع من الخلفية والمصحف مفتوح
+await E(()=>live.Mushaf.app.tapMark(live.Mushaf.app.cur.s,live.Mushaf.app.cur.a));await W(300);await E(()=>{__h(true);__o+=9e4;__h(false)});await W(wk?6500:5600);ok('return from background clears',!(await M()));
+await E(()=>ofoqGo('Profile'));await W(900);ok('profile % kept',await E(()=>!/(^|\s)٠٪/.test(live.Profile.el.innerText)));
+ok('real delay 30s',await E(()=>/__bmMs \|\| 3e4/.test(live.Mushaf.app.bmWatch.toString())));
+console.log('bad='+bad,errs.length?errs:'no errors');await b.close()})();
