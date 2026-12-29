@@ -5,16 +5,16 @@
   "لو عدّى يوم من غير أذكار ولا قرآن، بتوصلك آية تفكّرك.",
   "يوم الجمعة: تذكير بسورة الكهف بعد كل صلاة لحد المغرب."
  ],
- "code": 143,
- "name": "١٫٦٫٢",
+ "code": 144,
+ "name": "١٫٦٫٣",
  "native": 99,
  "notes": [
-  "زوم على الزرار في الشريط اللي تحت واستقرار أنعم، والمظهر مع وضع الموبايل على الأندرويد."
+  "شرط التقدم في الأذكار بقى أوضح على الخلفية الفاتحة."
  ],
  "files": [
   {
    "p": "index.html",
-   "h": "2f74b775a4d278cd653b4938297607c862cb0b79c1ccd06a356b117b3de6d382"
+   "h": "87ba189ea97481ce4880e69984b2b31964dd9f58be5587c93bbae38f7d280828"
   },
   {
    "p": "snd/a8.mp3",
@@ -81,6 +81,5 @@
    "h": "a1a886192127d4527b28db5f614986a68df25a59a5c8755eee46163b6b8636c2"
   }
  ],
- "apk": "https://raw.githubusercontent.com/amrart01/ofoq-updates/main/Ofoq.apk",
- "ref": "8c519beb42866abe0a54290b33180da27745ca10"
+ "apk": "https://raw.githubusercontent.com/amrart01/ofoq-updates/main/Ofoq.apk"
 }
